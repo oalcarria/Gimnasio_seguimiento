@@ -66,7 +66,7 @@ body {
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
 }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
 
@@ -233,6 +233,36 @@ main { padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 64
 .ej-pie .link { border: 0; background: none; color: var(--muted); font-size: 14px; padding: 6px 2px; }
 .nota { width: 100%; margin-top: 6px; border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 8px 10px; font-size: 16px; }
 .chip-pr { font-size: 12px; font-weight: 700; color: var(--good); border: 1px solid currentColor; border-radius: 999px; padding: 2px 8px; }
+/* Ficha del ejercicio: foto y descripción (solo se ven si las rellenas) */
+.mini-foto { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex: none; border: 0; padding: 0; background: var(--surface-2); }
+.mini-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nombre-ej { border: 0; background: none; padding: 0; text-align: left; }
+.nombre-ej .chev-ej { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.desc-ej {
+  font-size: 13px; color: var(--text-2); margin-top: 4px; white-space: pre-line;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.ficha-res { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.ficha-res img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; display: block; }
+.ficha-res .txt { flex: 1; min-width: 0; }
+.ficha-res .desc-ej { margin: 0; -webkit-line-clamp: 3; }
+.hoja-cuerpo { overflow-y: auto; margin: 0 -16px; padding: 0 16px 4px; -webkit-overflow-scrolling: touch; }
+.hoja-cuerpo > * + * { margin-top: 18px; }
+.foto-grande { display: block; width: 100%; max-height: 42vh; object-fit: contain; border-radius: 14px; background: var(--surface-2); }
+#ficha-foto .fila-btn { margin-top: 8px; }
+.foto-vacia {
+  width: 100%; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface)); padding: 18px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--accent); font-weight: 600;
+}
+.foto-vacia svg { width: 28px; height: 28px; }
+.foto-vacia small { color: var(--muted); font-weight: 400; font-size: 13px; }
+.campo-desc > span { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 0 6px 2px; }
+.campo-desc textarea {
+  display: block; width: 100%; min-height: 96px; resize: vertical; border: 1px solid var(--border); background: var(--surface-2);
+  border-radius: 12px; padding: 10px 12px; font-size: 16px; line-height: 1.4;
+}
+.campo-desc textarea:focus { outline: none; border-color: var(--accent); }
 .barra-guardar { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); margin-top: 16px; display: flex; gap: 10px; }
 .barra-guardar .btn.primario { flex: 1; box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
 
@@ -385,13 +415,14 @@ table.hist .n { color: var(--muted); font-size: 12px; display: block; }
 </nav>
 <div id="capa"></div>
 <input type="file" id="archivo" accept=".csv,text/csv,text/plain" hidden>
+<input type="file" id="archivo-foto" accept="image/*" hidden>
 <div id="toast" role="status"></div>
 
 <script>
 'use strict';
 
 // ---------- Constantes y almacenamiento local ----------
-const K = { datos: 'gym.registros.v1', borrador: 'gym.borrador.v1', meta: 'gym.meta.v1', grupos: 'gym.grupos.v1' };
+const K = { datos: 'gym.registros.v1', borrador: 'gym.borrador.v1', meta: 'gym.meta.v1', grupos: 'gym.grupos.v1', desc: 'gym.descripciones.v1' };
 const FULL = 'Full body';
 // Sesiones de la pantalla de inicio. «grupo» es el grupo muscular que trabaja (null = todo el cuerpo).
 const TIPOS = [
@@ -404,7 +435,7 @@ const GRUPOS = ['Espalda', 'Pecho', 'Pierna', 'Core', 'Otros'];
 const COLOR_GRUPO = { Espalda: 'espalda', Pecho: 'pecho', Pierna: 'pierna', Core: 'core', Otros: 'otros' };
 // Full body sugerida: cuántos ejercicios de cada grupo
 const PLAN_FULL = [['Pierna', 2], ['Pecho', 2], ['Espalda', 2], ['Core', 1]];
-const COLS = ['fecha', 'sesion', 'ejercicio', 'series', 'reps', 'segundos', 'peso_kg', 'por_lado', 'notas', 'original', 'grupo'];
+const COLS = ['fecha', 'sesion', 'ejercicio', 'series', 'reps', 'segundos', 'peso_kg', 'por_lado', 'notas', 'original', 'grupo', 'descripcion'];
 const PASO = { series: 1, reps: 1, segundos: 5, peso: 2.5 };
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -428,16 +459,91 @@ let registros = leer(K.datos, []);
 let borrador = leer(K.borrador, null);
 let meta = leer(K.meta, { exportado: null, pendientes: 0 });
 let gruposManual = leer(K.grupos, {});
+// Descripción opcional de cada ejercicio (técnica, ajustes de la máquina…): { nombre: texto }
+let descripciones = leer(K.desc, {});
 let cacheGrupos = null;
 const ui = {
   tab: 'entrenar', ejercicio: null, metrica: 'peso', rango: 'todo', grupo: 'Todos', buscar: '', abierta: null,
-  selGrupo: 'Todos', nuevoTiempo: false, nuevoGrupo: null,
+  selGrupo: 'Todos', nuevoTiempo: false, nuevoGrupo: null, ficha: null,
 };
 
 const guardarRegistros = () => { cacheGrupos = null; return escribir(K.datos, registros); };
 const guardarBorrador = () => escribir(K.borrador, borrador);
 const guardarMeta = () => escribir(K.meta, meta);
 const guardarGrupos = () => { cacheGrupos = null; return escribir(K.grupos, gruposManual); };
+const guardarDescripciones = () => escribir(K.desc, descripciones);
+
+// ---------- Fotos de los ejercicios ----------
+// Van en IndexedDB porque no caben en localStorage. Se guardan como data URL (listas para exportar)
+// y en memoria se muestran con una blob URL corta, para no meter cientos de KB en cada render.
+let fotos = new Map(); // nombre → { datos, url }
+let bdPromesa = null;
+function bd() {
+  if (!bdPromesa) {
+    bdPromesa = new Promise((ok, mal) => {
+      const r = indexedDB.open('gym', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('fotos');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => mal(r.error);
+    }).catch(e => { bdPromesa = null; throw e; });
+  }
+  return bdPromesa;
+}
+async function bdFotos(modo, fn) {
+  const db = await bd();
+  return new Promise((ok, mal) => {
+    const t = db.transaction('fotos', modo);
+    fn(t.objectStore('fotos'));
+    t.oncomplete = () => ok();
+    t.onerror = t.onabort = () => mal(t.error || new Error('IndexedDB'));
+  });
+}
+const FOTO_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+function fijarFoto(n, datos) {
+  if (fotos.has(n)) URL.revokeObjectURL(fotos.get(n).url);
+  if (!datos) { fotos.delete(n); return; }
+  const bin = atob(datos.slice(datos.indexOf(',') + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  fotos.set(n, { datos, url: URL.createObjectURL(new Blob([bytes], { type: datos.slice(5, datos.indexOf(';')) })) });
+}
+async function cargarFotos() {
+  const leidas = [];
+  await bdFotos('readonly', s => {
+    const c = s.openCursor();
+    c.onsuccess = () => { const cur = c.result; if (cur) { leidas.push([cur.key, cur.value]); cur.continue(); } };
+  });
+  for (const [n, datos] of leidas) if (FOTO_OK.test(datos)) fijarFoto(n, datos);
+}
+// varias: [[nombre, dataURL o null], …] en una sola transacción
+async function guardarFotos(varias) {
+  await bdFotos('readwrite', s => { for (const [n, d] of varias) d ? s.put(d, n) : s.delete(n); });
+  for (const [n, d] of varias) fijarFoto(n, d);
+}
+// Reduce la foto del móvil (varios MB) a un JPEG de ~100 KB
+async function reducirFoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, mal) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => mal(new Error('No se ha podido leer la imagen'));
+      i.src = url;
+    });
+    const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 // ---------- Utilidades ----------
 const clave = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -527,6 +633,7 @@ const ICONOS = {
   repetir: SVG('<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>'),
   sugerir: SVG('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
   mas: SVG('<path d="M12 5v14M5 12h14"/>'),
+  camara: SVG('<path d="M3.5 8.5h3.5l1.8-2.5h6.4l1.8 2.5h3.5v10.5h-17z"/><circle cx="12" cy="13.2" r="3.3"/>'),
 };
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const icono = (sesion, cls = '') => `<span class="ico${cls}" style="${cv(colorSesion(sesion))}" aria-hidden="true">${ICONOS[colorSesion(sesion)]}</span>`;
@@ -618,10 +725,47 @@ function avisoInstalar() {
   if (!esIOS || instalada()) return '';
   return `<div class="aviso"><b>Instálala primero.</b> En Safari pulsa Compartir → «Añadir a pantalla de inicio» y ábrela desde el icono. Safari y la app instalada guardan los datos por separado, así que importa tu CSV ya desde la app.</div>`;
 }
-function abrirHoja(titulo, cuerpo) {
+function abrirHoja(titulo, cuerpo, cerrar = 'Cerrar') {
   $capa.innerHTML = `<div class="velo" data-action="cerrar-hoja"></div>
     <div class="hoja" role="dialog" aria-label="${esc(titulo)}"><div class="asa"></div>
-    <div class="hoja-cab"><h2>${esc(titulo)}</h2><button class="btn mini" data-action="cerrar-hoja">Cerrar</button></div>${cuerpo}</div>`;
+    <div class="hoja-cab"><h2>${esc(titulo)}</h2><button class="btn mini" data-action="cerrar-hoja">${esc(cerrar)}</button></div>${cuerpo}</div>`;
+}
+function cerrarHoja() {
+  $capa.innerHTML = '';
+  // Al cerrar la ficha de un ejercicio, la vista de debajo recoge la foto o descripción nueva
+  if (ui.ficha) { ui.ficha = null; render(); }
+}
+
+// ---------- Ficha del ejercicio: foto y descripción ----------
+function fotoFichaHTML(n) {
+  const f = fotos.get(n);
+  if (!f) return `<button class="foto-vacia" data-action="foto">${ICONOS.camara}<span>Añadir foto</span><small>Hazla con la cámara o elígela de la galería</small></button>`;
+  return `<img class="foto-grande" src="${f.url}" alt="Foto de ${esc(n)}">
+    <div class="fila-btn"><button class="btn mini" data-action="foto">Cambiar foto</button><button class="btn mini peligro" data-action="quitar-foto">Quitar foto</button></div>`;
+}
+function abrirFicha(n) {
+  abrirHoja(n, `<div class="hoja-cuerpo"><div id="ficha-foto">${fotoFichaHTML(n)}</div>
+    <label class="campo-desc"><span>Descripción</span>
+      <textarea id="desc-ej" rows="4" placeholder="Cómo se hace, ajustes de la máquina, agarre…">${esc(descripciones[n] || '')}</textarea></label>
+    <p class="mut">Opcional. Se guarda sola y aparece en la sesión, debajo del nombre.</p></div>`, 'Listo');
+  ui.ficha = n;
+}
+function refrescarFotoFicha() {
+  const el = document.getElementById('ficha-foto');
+  if (el && ui.ficha) el.innerHTML = fotoFichaHTML(ui.ficha);
+}
+function ponerDescripcion(n, texto) {
+  const t = texto.trim();
+  if (t) descripciones[n] = t; else delete descripciones[n];
+  guardarDescripciones();
+}
+// Resumen en la pantalla de progreso del ejercicio
+function fichaResumenHTML(n) {
+  const f = fotos.get(n), d = descripciones[n];
+  if (!f && !d) return `<button class="btn bloque mini otra" data-action="ficha" data-nombre="${esc(n)}">+ Añadir foto o descripción</button>`;
+  return `<button class="card ficha-res" data-action="ficha" data-nombre="${esc(n)}">${f ? `<img src="${f.url}" alt="">` : ''}
+    <span class="txt">${d ? `<span class="desc-ej">${esc(d)}</span>` : '<span class="mut">Sin descripción</span>'}</span>
+    <span class="chev" aria-hidden="true">›</span></button>`;
 }
 
 // ---------- Entrenar: inicio ----------
@@ -779,8 +923,13 @@ function itemHTML(it) {
   const tiempo = it.segundos != null;
   // La etiqueta de grupo solo aparece si la sesión mezcla grupos o el ejercicio es de otro grupo
   const g = grupoEj(it.ejercicio), gs = tipoDe(borrador.sesion)?.grupo;
+  // Tocar el nombre (o la foto) abre su ficha; foto y descripción solo se ven si existen
+  const n = esc(it.ejercicio), foto = fotos.get(it.ejercicio), desc = descripciones[it.ejercicio];
   return `<article class="card ej${it.hecho ? ' hecho' : ''}" data-id="${it.id}">
-    <div class="ej-cab"><div class="txt">${gs !== g ? tagGrupo(g, 'data-campo="grupo"') : ''}<h3>${esc(it.ejercicio)}</h3><p class="mut">${esc(ult)}</p></div>
+    <div class="ej-cab">${foto ? `<button class="mini-foto" data-action="ficha" data-nombre="${n}" aria-label="Ficha de ${n}"><img src="${foto.url}" alt=""></button>` : ''}
+      <div class="txt">${gs !== g ? tagGrupo(g, 'data-campo="grupo"') : ''}
+      <h3><button class="nombre-ej" data-action="ficha" data-nombre="${n}">${n}<span class="chev-ej" aria-hidden="true">›</span></button></h3>
+      <p class="mut">${esc(ult)}</p>${desc ? `<p class="desc-ej">${esc(desc)}</p>` : ''}</div>
       <button class="check" data-action="hecho" aria-pressed="${it.hecho}" aria-label="Hecho">${CHECK}</button></div>
     <div class="campos">${campoHTML(it, 'series', 'Series')}${tiempo ? campoHTML(it, 'segundos', 'Segundos') : campoHTML(it, 'reps', 'Reps') + campoHTML(it, 'peso', 'Kg')}</div>
     <div class="ej-pie">
@@ -790,7 +939,7 @@ function itemHTML(it) {
       <button class="link" data-action="nota">${it.notas ? 'Nota ✓' : 'Nota'}</button>
       <button class="link" data-action="quitar">Quitar</button>
     </div>
-    ${it.notas || it.verNota ? `<input class="nota" data-campo="notas" value="${esc(it.notas)}" placeholder="Nota (agarre, sensaciones…)">` : ''}
+    ${it.notas || it.verNota ? `<input class="nota" data-campo="notas" value="${esc(it.notas)}" placeholder="Nota de hoy (sensaciones, molestias…)">` : ''}
   </article>`;
 }
 function esRecord(it) {
@@ -1004,6 +1153,7 @@ function vistaDetalle() {
   const udCorta = p.tipo === 'peso' ? 'kg' : p.ud;
   const tileVal = v => `${fmt(v)} <small>${udCorta}</small>`;
   let h = `<div class="pila"><div class="det-sub">${tagGrupo(g, 'id="grupo-det"')}<span class="sub">${new Set(recs.map(r => r.fecha)).size} sesiones desde ${fCorta(recs[0].fecha)}${p.lado ? ' · pesos por lado' : ''}</span></div>
+    ${fichaResumenHTML(nombre)}
     <div class="tiles">
       <div class="card tile"><div class="et">Última</div><div class="val">${tileVal(ult.v)}</div><div class="pie">${fCorta(ult.fecha)}</div></div>
       <div class="card tile"><div class="et">Récord</div><div class="val">${tileVal(pr.v)}</div><div class="pie">${fCorta(pr.fecha)}</div></div>
@@ -1175,26 +1325,52 @@ function aCSV() {
     const s = v == null ? '' : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const filas = registros.map(r => COLS.map(c => celda(c === 'por_lado' ? (r.por_lado ? 'sí' : '') : c === 'grupo' ? grupoEj(r.ejercicio) : r[c])).join(','));
+  const filas = registros.map(r => COLS.map(c => celda(c === 'por_lado' ? (r.por_lado ? 'sí' : '')
+    : c === 'grupo' ? grupoEj(r.ejercicio) : c === 'descripcion' ? descripciones[r.ejercicio] : r[c])).join(','));
   return [COLS.join(','), ...filas].join('\r\n') + '\r\n';
 }
-async function exportar() {
-  if (!registros.length) return toast('No hay datos que exportar');
-  const nombre = `entrenos-${hoy()}.csv`;
-  const archivo = new File([aCSV()], nombre, { type: 'text/csv' });
-  const hecho = () => { meta = { exportado: hoy(), pendientes: 0 }; guardarMeta(); render(); toast('Copia exportada'); };
+// Comparte el archivo (iPhone: «Guardar en Archivos», AirDrop…) o lo descarga. false si se cancela.
+async function descargar(archivo) {
   if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo], title: nombre }); hecho(); return; }
-    catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [archivo], title: archivo.name }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(archivo);
-  a.download = nombre;
+  a.download = archivo.name;
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  hecho();
+  return true;
+}
+async function exportar() {
+  if (!registros.length) return toast('No hay datos que exportar');
+  if (!await descargar(new File([aCSV()], `entrenos-${hoy()}.csv`, { type: 'text/csv' }))) return;
+  meta = { exportado: hoy(), pendientes: 0 };
+  guardarMeta();
+  render();
+  toast('Copia exportada');
+}
+// Las fotos no caben en el CSV: van en un JSON aparte
+async function exportarFotos() {
+  if (!fotos.size) return toast('No hay fotos que exportar');
+  const datos = { app: 'gym', tipo: 'fotos', version: 1, fotos: Object.fromEntries([...fotos].map(([n, f]) => [n, f.datos])) };
+  if (await descargar(new File([JSON.stringify(datos)], `fotos-gym-${hoy()}.json`, { type: 'application/json' }))) toast('Fotos exportadas');
+}
+async function importarFotos(file) {
+  try {
+    let d;
+    try { d = JSON.parse(await file.text()); } catch { throw new Error('El archivo no es una copia de fotos'); }
+    const nuevas = Object.entries(d?.fotos || {}).filter(([n, v]) => n && typeof v === 'string' && FOTO_OK.test(v));
+    if (!nuevas.length) throw new Error('El archivo no tiene fotos');
+    await guardarFotos(nuevas);
+    pedirPersistencia();
+    render();
+    toast(`${plural(nuevas.length, 'foto importada', 'fotos importadas')}`);
+  } catch (e) {
+    alert('No se han podido importar las fotos: ' + e.message);
+  }
 }
 function parseCSV(texto) {
   texto = texto.replace(/^﻿/, '');
@@ -1222,7 +1398,7 @@ function deCSV(texto) {
   const cab = filas[0].map(h => clave(h));
   const idx = Object.fromEntries(COLS.map(c => [c, cab.indexOf(c)]));
   if (idx.fecha < 0 || idx.ejercicio < 0) throw new Error('Faltan las columnas «fecha» y «ejercicio»');
-  const out = [], grupos = {};
+  const out = [], grupos = {}, descs = {};
   let malas = 0;
   for (const f of filas.slice(1)) {
     const g = c => idx[c] >= 0 ? (f[idx[c]] ?? '').trim() : '';
@@ -1236,14 +1412,16 @@ function deCSV(texto) {
     });
     const gr = canonGrupo(g('grupo'));
     if (gr) grupos[g('ejercicio')] = gr;
+    if (g('descripcion')) descs[g('ejercicio')] = g('descripcion');
   }
-  return { out, malas, grupos };
+  return { out, malas, grupos, descs };
 }
 const firma = r => [r.fecha, r.sesion, r.ejercicio, r.series, r.reps, r.segundos, r.peso_kg, r.por_lado ? 1 : 0].join('|');
 let modoImport = 'reemplazar';
 async function importar(file) {
+  if (modoImport === 'fotos') return importarFotos(file);
   try {
-    const { out, malas, grupos } = deCSV(await file.text());
+    const { out, malas, grupos, descs } = deCSV(await file.text());
     if (!out.length) throw new Error('No se ha encontrado ninguna fila válida');
     if (modoImport === 'reemplazar') {
       if (registros.length && !confirm(`Esto sustituye tus ${registros.length} registros actuales por los ${out.length} del archivo. ¿Continuar?`)) return;
@@ -1258,6 +1436,8 @@ async function importar(file) {
     if (!guardarRegistros()) return;
     Object.assign(gruposManual, grupos);
     guardarGrupos();
+    Object.assign(descripciones, descs);
+    guardarDescripciones();
     meta.pendientes = 0;
     guardarMeta();
     pedirPersistencia();
@@ -1271,6 +1451,7 @@ async function vistaDatos() {
   cabecera('Datos');
   const ss = sesiones();
   const desde = registros.length ? fCorta(registros[0].fecha) : '—';
+  const mb = [...fotos.values()].reduce((s, f) => s + f.datos.length * 0.75, 0) / 1e6;
   $vista.innerHTML = `<div class="pila">
     ${avisoInstalar()}
     <div class="card datos-card"><h2>Tus datos son solo tuyos</h2>
@@ -1278,14 +1459,18 @@ async function vistaDatos() {
       <div class="stats"><div><b>${ss.length}</b><span>sesiones</span></div><div><b>${registros.length}</b><span>registros</span></div><div><b>${desde}</b><span>desde</span></div></div>
       <p class="mut" id="persist" style="margin-top:12px"></p></div>
     <div class="card datos-card"><h2>Copia de seguridad</h2>
-      <p class="sub">Exporta un CSV con las columnas de <i>entrenos.csv</i> más una con el grupo muscular de cada ejercicio. En el iPhone elige «Guardar en Archivos» → «En mi iPhone», o envíatelo al ordenador por AirDrop.</p>
+      <p class="sub">Exporta un CSV con las columnas de <i>entrenos.csv</i> más el grupo muscular y la descripción de cada ejercicio. En el iPhone elige «Guardar en Archivos» → «En mi iPhone», o envíatelo al ordenador por AirDrop.</p>
       <p class="mut">Última copia: ${meta.exportado ? fCorta(meta.exportado) : 'nunca'}${meta.pendientes ? ` · ${meta.pendientes} sesiones nuevas desde entonces` : ''}</p>
       <button class="btn primario bloque" data-action="exportar" style="margin-top:12px">Exportar CSV</button></div>
     <div class="card datos-card"><h2>Importar CSV</h2>
       <p class="sub">Carga <i>entrenos.csv</i> o una copia exportada antes.</p>
       <div class="fila-btn" style="margin-top:12px"><button class="btn" data-action="importar" data-modo="reemplazar">Reemplazar</button><button class="btn" data-action="importar" data-modo="anadir">Añadir</button></div>
       <p class="mut" style="margin-top:8px">«Añadir» junta el archivo con lo que ya tienes, sin duplicar registros.</p></div>
-    <div class="card datos-card"><h2>Borrar</h2><p class="sub">Elimina todos los datos de este dispositivo. Exporta antes una copia.</p>
+    <div class="card datos-card"><h2>Fotos de los ejercicios</h2>
+      <p class="sub">Las fotos no caben en el CSV. Si quieres conservarlas al cambiar de móvil, guárdalas en un archivo aparte.</p>
+      <p class="mut">${fotos.size ? `${plural(fotos.size, 'foto', 'fotos')} · ${fmt(Math.max(mb, 0.1))} MB` : 'Aún no hay fotos. Añádelas tocando el nombre de un ejercicio.'}</p>
+      <div class="fila-btn" style="margin-top:12px"><button class="btn" data-action="exportar-fotos"${fotos.size ? '' : ' disabled'}>Exportar</button><button class="btn" data-action="importar" data-modo="fotos">Importar</button></div></div>
+    <div class="card datos-card"><h2>Borrar</h2><p class="sub">Elimina todos los datos de este dispositivo, fotos y descripciones incluidas. Exporta antes una copia.</p>
       <button class="btn peligro bloque" data-action="borrar-todo" style="margin-top:12px">Borrar todos los datos</button></div>
   </div>`;
   const el = document.getElementById('persist');
@@ -1355,7 +1540,15 @@ document.addEventListener('click', e => {
       break;
     }
     case 'anadir': abrirSelector(); break;
-    case 'cerrar-hoja': $capa.innerHTML = ''; break;
+    case 'cerrar-hoja': cerrarHoja(); break;
+    case 'ficha': abrirFicha(b.dataset.nombre); break;
+    case 'foto': document.getElementById('archivo-foto').click(); break;
+    case 'quitar-foto': {
+      const n = ui.ficha;
+      if (!n || !confirm('¿Quitar la foto de este ejercicio?')) return;
+      guardarFotos([[n, null]]).then(refrescarFotoFicha, () => toast('No se ha podido quitar la foto'));
+      break;
+    }
     case 'sel-grupo': ui.selGrupo = b.dataset.grupo; ui.nuevoGrupo = null; listaSelector(); break;
     case 'nuevo-tipo': ui.nuevoTiempo = !!b.dataset.tiempo; listaSelector(); break;
     case 'nuevo-grupo': ui.nuevoGrupo = b.dataset.grupo; listaSelector(); break;
@@ -1389,12 +1582,21 @@ document.addEventListener('click', e => {
       break;
     }
     case 'exportar': exportar(); break;
-    case 'importar': modoImport = b.dataset.modo; document.getElementById('archivo').click(); break;
+    case 'exportar-fotos': exportarFotos(); break;
+    case 'importar': {
+      modoImport = b.dataset.modo;
+      const inp = document.getElementById('archivo');
+      inp.accept = modoImport === 'fotos' ? '.json,application/json' : '.csv,text/csv,text/plain';
+      inp.click();
+      break;
+    }
     case 'borrar-todo':
       if (!confirm('¿Borrar TODOS tus entrenamientos de este dispositivo?')) return;
       if (!confirm('Esto no se puede deshacer. ¿Seguro?')) return;
-      registros = []; borrador = null; meta = { exportado: null, pendientes: 0 }; gruposManual = {};
-      guardarRegistros(); guardarBorrador(); guardarMeta(); guardarGrupos(); render();
+      registros = []; borrador = null; meta = { exportado: null, pendientes: 0 }; gruposManual = {}; descripciones = {};
+      guardarRegistros(); guardarBorrador(); guardarMeta(); guardarGrupos(); guardarDescripciones();
+      guardarFotos([...fotos.keys()].map(n => [n, null])).catch(() => {}).then(render);
+      render();
       break;
   }
 });
@@ -1416,6 +1618,7 @@ document.addEventListener('input', e => {
   if (t.id === 'buscar-ej') return listaSelector();
   if (t.id === 'buscar-prog') { ui.buscar = t.value; return listaProgreso(); }
   if (t.id === 'grupo-det') { gruposManual[ui.ejercicio] = t.value; guardarGrupos(); return vistaDetalle(); }
+  if (t.id === 'desc-ej') { if (ui.ficha) ponerDescripcion(ui.ficha, t.value); return; }
   const c = t.dataset.campo;
   if (!c || !borrador) return;
   if (c === 'fecha') { if (t.value) borrador.fecha = t.value; guardarBorrador(); return; }
@@ -1434,12 +1637,24 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('.stepper input')) e.target.blur();
-  if (e.key === 'Escape' && $capa.innerHTML) $capa.innerHTML = '';
+  if (e.key === 'Escape' && $capa.innerHTML) cerrarHoja();
 });
 document.getElementById('archivo').addEventListener('change', e => {
   const f = e.target.files[0];
   e.target.value = '';
   if (f) importar(f);
+});
+document.getElementById('archivo-foto').addEventListener('change', async e => {
+  const f = e.target.files[0], n = ui.ficha;
+  e.target.value = '';
+  if (!f || !n) return;
+  try {
+    await guardarFotos([[n, await reducirFoto(f)]]);
+    pedirPersistencia();
+    if (ui.ficha === n) refrescarFotoFicha();
+  } catch {
+    toast('No se ha podido guardar la foto');
+  }
 });
 let anchoPrevio = innerWidth;
 addEventListener('resize', () => {
@@ -1450,6 +1665,8 @@ addEventListener('resize', () => {
 
 if (borrador) ui.tab = 'entrenar';
 render();
+// Las fotos llegan un instante después (IndexedDB es asíncrono)
+cargarFotos().then(() => { if (fotos.size) render(); }).catch(() => {});
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
