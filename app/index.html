@@ -37,6 +37,7 @@
   --c-pecho: #e4572e;
   --c-pierna: #12a150;
   --c-full: #7b52e6;
+  --c-cali: #c93f8a;
   --c-core: #d08600;
   --c-otra: #0f96a2;
   --c-otros: #8a8984;
@@ -48,7 +49,7 @@
     --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e88; --accent: #3d8bea; --accent-soft: #1d2f45;
     --on-accent: #ffffff; --good: #2fb866; --critical: #ec5f5f; --shadow: none;
     --hero-a: #2356b5; --hero-b: #5a3ab2;
-    --c-espalda: #4a94ec; --c-pecho: #f2754d; --c-pierna: #36b96e; --c-full: #9b7cf5; --c-core: #e8a72c; --c-otra: #2db4c0; --c-otros: #8f8e88;
+    --c-espalda: #4a94ec; --c-pecho: #f2754d; --c-pierna: #36b96e; --c-full: #9b7cf5; --c-cali: #e46aa9; --c-core: #e8a72c; --c-otra: #2db4c0; --c-otros: #8f8e88;
   }
 }
 :root[data-theme="dark"] {
@@ -57,7 +58,7 @@
   --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e88; --accent: #3d8bea; --accent-soft: #1d2f45;
   --on-accent: #ffffff; --good: #2fb866; --critical: #ec5f5f; --shadow: none;
   --hero-a: #2356b5; --hero-b: #5a3ab2;
-  --c-espalda: #4a94ec; --c-pecho: #f2754d; --c-pierna: #36b96e; --c-full: #9b7cf5; --c-core: #e8a72c; --c-otra: #2db4c0; --c-otros: #8f8e88;
+  --c-espalda: #4a94ec; --c-pecho: #f2754d; --c-pierna: #36b96e; --c-full: #9b7cf5; --c-cali: #e46aa9; --c-core: #e8a72c; --c-otra: #2db4c0; --c-otros: #8f8e88;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -193,11 +194,36 @@ main { padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 64
 .tipo .det { font-size: 13px; color: var(--text-2); position: relative; }
 .tipo .cuando { margin-top: auto; padding-top: 10px; font-size: 12.5px; color: var(--muted); position: relative; }
 .tipo .badge { position: absolute; top: 14px; right: 12px; }
+/* Si queda un tipo suelto en la última fila, ocupa el ancho entero en horizontal */
+.tipos > .tipo:last-child:nth-child(odd) {
+  grid-column: 1 / -1; min-height: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center;
+}
+.tipos > .tipo:last-child:nth-child(odd) .ico { grid-row: span 3; margin: 0; }
+.tipos > .tipo:last-child:nth-child(odd) .cuando { margin-top: 0; padding-top: 4px; }
+
+/* Recomendación de la sesión de hoy */
+.reco { padding: 14px 16px 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, var(--surface)), var(--surface) 75%); }
+.reco-cab { display: flex; align-items: center; gap: 12px; }
+.reco-cab .txt { flex: 1; min-width: 0; }
+.reco-cab h2 { font-size: 21px; font-weight: 800; letter-spacing: -.015em; }
+.reco > .sub { margin-top: 10px; }
+.semana { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.semana > .mut { margin-right: 2px; }
+.estado {
+  font-size: 12px; font-weight: 650; padding: 3px 9px; border-radius: 999px; white-space: nowrap; color: var(--text-2);
+  border: 1px dashed color-mix(in srgb, var(--c) 50%, var(--border));
+}
+.estado.ok { border: 1px solid transparent; background: color-mix(in srgb, var(--c) 14%, var(--surface)); color: color-mix(in srgb, var(--c) 68%, var(--text)); }
+.reco > .btn { margin-top: 14px; }
 
 /* Borrador */
 .sesion-cab { padding: 14px 16px 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, var(--surface)), var(--surface) 75%); }
 .sesion-fila { display: flex; align-items: center; gap: 12px; }
 .sesion-fila h2 { flex: 1; min-width: 0; font-size: 19px; font-weight: 750; letter-spacing: -.01em; }
+/* El nombre de la sesión es un selector para cambiar el tipo */
+.sel-tipo { position: relative; }
+.sel-tipo .flecha { font-size: 12px; color: var(--muted); margin-left: 4px; white-space: nowrap; }
+.sel-tipo select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .sesion-cab input[type=date] { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 8px 10px; min-height: 40px; flex: none; }
 .sesion-cab > .mut { margin-top: 10px; }
 .barra { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, var(--surface-2)); overflow: hidden; margin-top: 14px; }
@@ -205,8 +231,22 @@ main { padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 64
 .prog-txt { display: flex; justify-content: space-between; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .prog-txt .ok { color: var(--good); font-weight: 650; }
 .composicion { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.ej { padding: 14px 14px 10px; transition: border-color .2s, background-color .2s; }
-.ej.hecho { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); background: color-mix(in srgb, var(--good) 5%, var(--surface)); }
+.ej, .rutina { padding: 14px 14px 10px; transition: border-color .2s, background-color .2s; }
+.ej.hecho, .rutina.hecho { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); background: color-mix(in srgb, var(--good) 5%, var(--surface)); }
+/* Calentamiento y vuelta a la calma */
+.rutina .eti { font-size: 12px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.rutina .ej-cab { align-items: center; }
+.pasos { list-style: none; margin: 10px 0 0; padding: 0; }
+.pasos li { position: relative; padding: 7px 0 7px 18px; font-size: 15px; border-top: 1px solid var(--border); }
+.pasos li:first-child { border-top: 0; }
+.pasos li::before { content: ''; position: absolute; left: 3px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.rut-txt {
+  display: block; width: 100%; margin-top: 12px; resize: vertical; border: 1px solid var(--border); background: var(--surface-2);
+  border-radius: 12px; padding: 10px 12px; font-size: 16px; line-height: 1.45;
+}
+.rut-txt:focus { outline: none; border-color: var(--accent); }
+.rutina > .mut { margin: 6px 2px 0; }
+.rutina > .fila-btn { margin: 10px 0 4px; }
 .ej-cab { display: flex; gap: 10px; align-items: flex-start; }
 .ej-cab .txt { flex: 1; min-width: 0; }
 .ej-cab .tag { margin-bottom: 6px; }
@@ -217,7 +257,7 @@ main { padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 64
 }
 .check:active { transform: scale(.9); }
 .check svg { width: 24px; height: 24px; }
-.ej.hecho .check { background: var(--good); border-color: var(--good); color: #fff; box-shadow: 0 6px 14px -6px var(--good); }
+.ej.hecho .check, .rutina.hecho .check { background: var(--good); border-color: var(--good); color: #fff; box-shadow: 0 6px 14px -6px var(--good); }
 .campos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .campo > span { display: block; font-size: 12px; color: var(--text-2); margin: 0 0 4px 2px; }
 .stepper { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: hidden; height: 44px; }
@@ -263,6 +303,10 @@ main { padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 64
   border-radius: 12px; padding: 10px 12px; font-size: 16px; line-height: 1.4;
 }
 .campo-desc textarea:focus { outline: none; border-color: var(--accent); }
+.interruptor { display: flex; gap: 12px; align-items: flex-start; }
+.interruptor input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+.interruptor b { display: block; font-weight: 600; }
+.aviso-cali { margin: 12px 2px 4px; }
 .barra-guardar { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); margin-top: 16px; display: flex; gap: 10px; }
 .barra-guardar .btn.primario { flex: 1; box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
 
@@ -375,6 +419,9 @@ table.hist .n { color: var(--muted); font-size: 12px; display: block; }
 .ses-cuerpo li > span:first-child { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .ses-cuerpo li .punto { width: 7px; height: 7px; transform: translateY(-2px); }
 .ses-cuerpo li > span:last-child { color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+.rut-h { font-size: 14px; color: var(--text-2); padding: 8px 0; border-bottom: 1px solid var(--border); }
+.rut-h b { display: block; color: var(--text); font-weight: 600; font-size: 15px; }
+.rut-h b::after { content: ' ✓'; color: var(--good); }
 
 .datos-card { padding: 16px; }
 .datos-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
@@ -422,20 +469,149 @@ table.hist .n { color: var(--muted); font-size: 12px; display: block; }
 'use strict';
 
 // ---------- Constantes y almacenamiento local ----------
-const K = { datos: 'gym.registros.v1', borrador: 'gym.borrador.v1', meta: 'gym.meta.v1', grupos: 'gym.grupos.v1', desc: 'gym.descripciones.v1' };
+const K = {
+  datos: 'gym.registros.v1', borrador: 'gym.borrador.v1', meta: 'gym.meta.v1', grupos: 'gym.grupos.v1', desc: 'gym.descripciones.v1',
+  info: 'gym.sesiones.v1', plantillas: 'gym.rutinas.v1', cali: 'gym.calistenia.v1',
+};
 const FULL = 'Full body';
+const CALI = 'Calistenia';
 // Sesiones de la pantalla de inicio. «grupo» es el grupo muscular que trabaja (null = todo el cuerpo).
 const TIPOS = [
   { nombre: 'Espalda bíceps', corto: 'Espalda', detalle: 'con bíceps', grupo: 'Espalda', color: 'espalda' },
   { nombre: 'Pecho tríceps hombro', corto: 'Pecho', detalle: 'con tríceps y hombro', grupo: 'Pecho', color: 'pecho' },
   { nombre: 'Pierna', corto: 'Pierna', detalle: 'tren inferior', grupo: 'Pierna', color: 'pierna' },
   { nombre: FULL, corto: 'Full body', detalle: 'todo el cuerpo', grupo: null, color: 'full' },
+  { nombre: CALI, corto: 'Calistenia', detalle: 'con tu peso corporal', grupo: null, color: 'cali' },
 ];
 const GRUPOS = ['Espalda', 'Pecho', 'Pierna', 'Core', 'Otros'];
 const COLOR_GRUPO = { Espalda: 'espalda', Pecho: 'pecho', Pierna: 'pierna', Core: 'core', Otros: 'otros' };
 // Full body sugerida: cuántos ejercicios de cada grupo
 const PLAN_FULL = [['Pierna', 2], ['Pecho', 2], ['Espalda', 2], ['Core', 1]];
-const COLS = ['fecha', 'sesion', 'ejercicio', 'series', 'reps', 'segundos', 'peso_kg', 'por_lado', 'notas', 'original', 'grupo', 'descripcion'];
+// Rutina base de calistenia (la sesión del 30 de noviembre de 2026), con el grupo de cada ejercicio
+const CALI_BASE = [
+  ['Dominadas pronas', 'Espalda'], ['Australianas agarre ancho', 'Espalda'], ['Face pull banda elástica', 'Espalda'],
+  ['Encogimientos hombro cinta', 'Espalda'], ['Dominada escapular', 'Espalda'], ['Dominadas supinas', 'Espalda'],
+  ['Curl australiano', 'Espalda'], ['Extensión triceps barra baja', 'Pecho'], ['Fondos apoyado en barra', 'Pecho'],
+];
+
+// ¿Es de calistenia? Se compara con el nombre sin tildes ni mayúsculas (ver «clave»).
+// EQUIPO: máquinas y pesas libres, nunca son de calistenia. CALI_SI: movimientos con el peso corporal.
+const EQUIPO = /\b(maquina|polea|cables?|mancuernas?|barra z|con barra|prensa|smith|multipower|kettlebell|pesa rusa|discos?|jalon|press banca|press militar|press frances|hip thrust|cinta de correr|eliptica|estatica)\b/;
+const CALI_SI = /\b(dominadas?|australian[ao]s?|flexion(es)?|fondos?|dips|plancha|sentadillas?|zancadas?|puente|burpees?|pino|muscle ?ups?|colgad[oa]s?|escapular(es)?|abdominales|crunch|montaneros|bicicletas|hollow|superman|pistol|l-sit|lever|banda elastica|cinta|barra baja|levantamiento (de )?piernas|elevacion(es)? de piernas|gemelos? a una pierna|saltos?|comba|handstand|nordic[oa]?s?)\b/;
+// Registros que en realidad son el calentamiento o los estiramientos de la sesión
+const PSEUDO = /^(calentamiento|estiramientos?|vuelta a la calma|enfriamiento)\b/;
+const RUT_PSEUDO = n => { const k = clave(n); return /^calentamiento/.test(k) ? 'calentamiento' : PSEUDO.test(k) ? 'calma' : null; };
+
+// Calentamiento y vuelta a la calma sugeridos para cada tipo de sesión (un ejercicio por línea)
+const RUT = {
+  calentamiento: { titulo: 'Calentamiento', eti: 'Antes de empezar', color: 'core', icono: 'fuego' },
+  calma: { titulo: 'Vuelta a la calma', eti: 'Al terminar · estiramientos', color: 'otra', icono: 'calma' },
+};
+const CAMPOS_RUT = Object.keys(RUT);
+const RUTINAS = {
+  espalda: {
+    calentamiento: [
+      '5 min de cardio suave (remo, elíptica o bici)',
+      'Círculos de brazos y hombros · 10 adelante y 10 atrás',
+      'Gato-camello · 10',
+      'Dislocaciones de hombro con cinta · 2×10',
+      'Colgado en barra · 20 s',
+      'Face pull con banda o polea ligera · 15',
+      'Serie de aproximación del primer ejercicio · 12 reps al 50\u00a0%',
+    ],
+    calma: [
+      'Colgado en barra · 30 s',
+      'Dorsal: agarrado a un soporte, cadera hacia atrás · 30 s cada lado',
+      'Bíceps contra la pared · 30 s cada brazo',
+      'Trapecio: inclina la cabeza hacia un lado · 30 s cada lado',
+      'Postura del niño · 45 s',
+      'Antebrazos: flexores y extensores de muñeca · 20 s',
+    ],
+  },
+  pecho: {
+    calentamiento: [
+      '5 min de cardio suave (bici o elíptica)',
+      'Círculos de brazos y rotaciones de hombro · 10 en cada sentido',
+      'Dislocaciones de hombro con cinta · 2×10',
+      'Rotación externa de hombro con banda · 2×12',
+      '10 flexiones (inclinadas si hace falta)',
+      'Serie de aproximación del press · 12 reps al 50\u00a0%',
+    ],
+    calma: [
+      'Pectoral en el marco de una puerta · 30 s cada lado',
+      'Hombro: brazo cruzado por delante del pecho · 30 s cada brazo',
+      'Tríceps: codo por detrás de la cabeza · 30 s cada brazo',
+      'Trapecio: inclina la cabeza hacia un lado · 30 s cada lado',
+      'Colgado en barra · 30 s',
+    ],
+  },
+  pierna: {
+    calentamiento: [
+      '5 min de bici estática o cinta inclinada',
+      'Círculos de cadera y tobillos · 10 en cada sentido',
+      'Balanceos de pierna adelante-atrás y laterales · 10 cada pierna',
+      '15 sentadillas sin peso',
+      '15 puentes de glúteo',
+      '8 zancadas sin peso por pierna',
+      'Serie de aproximación del primer ejercicio · 12 reps al 50\u00a0%',
+    ],
+    calma: [
+      'Cuádriceps de pie, talón al glúteo · 30 s cada pierna',
+      'Isquios: pierna estirada sobre un banco · 30 s cada pierna',
+      'Flexor de cadera en zancada · 30 s cada lado',
+      'Glúteo en figura 4 · 30 s cada lado',
+      'Gemelo contra la pared · 30 s cada pierna',
+      'Aductores en mariposa · 30 s',
+    ],
+  },
+  full: {
+    calentamiento: [
+      '5 min de cardio suave',
+      'Movilidad de cuello, hombros, muñecas, cadera y tobillos · 2 min',
+      '10 sentadillas sin peso',
+      '10 flexiones (inclinadas si hace falta)',
+      'Face pull o remo con banda · 15',
+      'Serie de aproximación del primer ejercicio · 12 reps al 50\u00a0%',
+    ],
+    calma: [
+      'Colgado en barra · 30 s',
+      'Pectoral en el marco de una puerta · 30 s cada lado',
+      'Tríceps: codo por detrás de la cabeza · 30 s cada brazo',
+      'Cuádriceps de pie, talón al glúteo · 30 s cada pierna',
+      'Isquios: pierna estirada sobre un banco · 30 s cada pierna',
+      'Postura del niño · 45 s',
+    ],
+  },
+  cali: {
+    calentamiento: [
+      'Movilidad de brazos, cadera, cuello y muñecas · 2 min',
+      'Colgado en barra · 2×20 s',
+      '5 australianas',
+      'Dislocaciones de hombro con cinta · 2×10',
+    ],
+    calma: [
+      'Colgado en barra · 30 s',
+      'Bíceps contra la pared o la barra · 30 s cada brazo',
+      'Tríceps: codo por detrás de la cabeza · 30 s cada brazo',
+      'Trapecio: inclina la cabeza hacia un lado · 30 s cada lado',
+      'Pectoral y hombro en el marco de una puerta · 30 s cada lado',
+      'Muñecas: flexores y extensores · 20 s',
+    ],
+  },
+  // Se añade a las sesiones de espalda, pecho o calistenia que llevan pierna
+  extraPierna: {
+    calentamiento: ['15 sentadillas sin peso', 'Balanceos de pierna adelante-atrás · 10 cada pierna'],
+    calma: ['Cuádriceps de pie, talón al glúteo · 30 s cada pierna', 'Isquios: pierna estirada sobre un banco · 30 s cada pierna'],
+  },
+};
+
+// Plan semanal: dos sesiones principales (una de espalda y otra de pecho) con pierna repartida entre ellas
+const PRINCIPAL = { Espalda: 'Espalda bíceps', Pecho: 'Pecho tríceps hombro', Pierna: 'Pierna' };
+const POCA_PIERNA = 1;   // con este número de ejercicios de pierna o menos, la sesión «apenas trabaja pierna»
+const PIERNA_EXTRA = 3;  // ejercicios de pierna que lleva una sesión «+ pierna»
+const PIERNA_SEMANA = 3; // ejercicios de pierna mínimos a la semana
+const COLS = ['fecha', 'sesion', 'ejercicio', 'series', 'reps', 'segundos', 'peso_kg', 'por_lado', 'notas', 'original', 'grupo', 'descripcion',
+  'calistenia', 'calentamiento', 'vuelta_calma'];
 const PASO = { series: 1, reps: 1, segundos: 5, peso: 2.5 };
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -461,17 +637,26 @@ let meta = leer(K.meta, { exportado: null, pendientes: 0 });
 let gruposManual = leer(K.grupos, {});
 // Descripción opcional de cada ejercicio (técnica, ajustes de la máquina…): { nombre: texto }
 let descripciones = leer(K.desc, {});
-let cacheGrupos = null;
+// Calentamiento y vuelta a la calma de cada sesión guardada: { 'fecha|sesion': { calentamiento, calma } }
+let infoSes = leer(K.info, {});
+// Tu versión del calentamiento y la vuelta a la calma de cada tipo: { tipo: { calentamiento, calma } }
+let plantillas = leer(K.plantillas, {});
+// Ejercicios que has marcado tú como de calistenia (true) o no (false), si no coincide con lo automático
+let caliManual = leer(K.cali, {});
+let cacheGrupos = null, cacheCali = null;
 const ui = {
   tab: 'entrenar', ejercicio: null, metrica: 'peso', rango: 'todo', grupo: 'Todos', buscar: '', abierta: null,
-  selGrupo: 'Todos', nuevoTiempo: false, nuevoGrupo: null, ficha: null,
+  selGrupo: 'Todos', nuevoTiempo: false, nuevoGrupo: null, ficha: null, editRutina: null,
 };
 
-const guardarRegistros = () => { cacheGrupos = null; return escribir(K.datos, registros); };
+const guardarRegistros = () => { cacheGrupos = cacheCali = null; return escribir(K.datos, registros); };
 const guardarBorrador = () => escribir(K.borrador, borrador);
 const guardarMeta = () => escribir(K.meta, meta);
 const guardarGrupos = () => { cacheGrupos = null; return escribir(K.grupos, gruposManual); };
 const guardarDescripciones = () => escribir(K.desc, descripciones);
+const guardarInfo = () => escribir(K.info, infoSes);
+const guardarPlantillas = () => escribir(K.plantillas, plantillas);
+const guardarCali = () => escribir(K.cali, caliManual);
 
 // ---------- Fotos de los ejercicios ----------
 // Van en IndexedDB porque no caben en localStorage. Se guardan como data URL (listas para exportar)
@@ -621,7 +806,33 @@ function mapaGrupos() {
   for (const [n, g] of Object.entries(gruposManual)) if (GRUPOS.includes(g)) m.set(n, g);
   return (cacheGrupos = m);
 }
-const grupoEj = n => mapaGrupos().get(n) || 'Otros';
+const GRUPO_BASE = new Map(CALI_BASE);
+const grupoEj = n => mapaGrupos().get(n) || GRUPO_BASE.get(n) || 'Otros';
+
+// Calistenia automática: nunca si lleva máquina o pesas; sí si ya lo has hecho en una sesión de calistenia,
+// si es un movimiento con el peso corporal (dominadas, fondos, sentadilla…) o si nunca lo has hecho con peso
+function datosCali() {
+  if (cacheCali) return cacheCali;
+  const enCali = new Set(), conPeso = new Set(), todos = new Set();
+  for (const r of registros) {
+    todos.add(r.ejercicio);
+    if (r.sesion === CALI) enCali.add(r.ejercicio);
+    if (r.peso_kg != null) conPeso.add(r.ejercicio);
+  }
+  return (cacheCali = { enCali, conPeso, todos });
+}
+function caliAuto(n) {
+  const k = clave(n);
+  if (PSEUDO.test(k) || EQUIPO.test(k)) return false;
+  const d = datosCali();
+  return d.enCali.has(n) || CALI_SI.test(k) || (d.todos.has(n) && !d.conPeso.has(n));
+}
+const esCali = n => typeof caliManual[n] === 'boolean' ? caliManual[n] : caliAuto(n);
+// Solo se guarda lo que no coincide con lo automático
+function marcarCali(n, v) {
+  if (v === caliAuto(n)) delete caliManual[n]; else caliManual[n] = v;
+  guardarCali();
+}
 
 const SVG = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICONOS = {
@@ -629,6 +840,9 @@ const ICONOS = {
   pecho: SVG('<path d="M3 12h18M5 8v8M19 8v8M2 10v4M22 10v4"/>'),
   pierna: SVG('<path d="M9 3l1 8-3 9h4l2-7 2 7h3l-3-9 1-8"/>'),
   full: SVG('<circle cx="12" cy="4.5" r="2"/><path d="M4.5 8.5L12 10l7.5-1.5M12 10v5l-3.5 6M12 15l3.5 6"/>'),
+  cali: SVG('<path d="M3 3h18M8 3l2.5 6.5h3L16 3M12 9.5v6M12 15.5l-2 5.5M12 15.5l2 5.5"/><circle cx="12" cy="6.4" r="1.6"/>'),
+  fuego: SVG('<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-2.6 1.5-4.4 3-5.9.3 1.6 1 2.7 2.2 3.3C9.6 8.6 11 5.2 14 3c.4 3 1.9 4.8 3.2 6.4A7 7 0 0 1 19 14.4C19 18.2 15.9 21 12 21z"/>'),
+  calma: SVG('<path d="M5 19C5 11 11 5 20 5c0 9-6 15-14 15"/><path d="M5 19l7-7"/>'),
   otra: SVG('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),
   repetir: SVG('<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>'),
   sugerir: SVG('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
@@ -747,7 +961,9 @@ function abrirFicha(n) {
   abrirHoja(n, `<div class="hoja-cuerpo"><div id="ficha-foto">${fotoFichaHTML(n)}</div>
     <label class="campo-desc"><span>Descripción</span>
       <textarea id="desc-ej" rows="4" placeholder="Cómo se hace, ajustes de la máquina, agarre…">${esc(descripciones[n] || '')}</textarea></label>
-    <p class="mut">Opcional. Se guarda sola y aparece en la sesión, debajo del nombre.</p></div>`, 'Listo');
+    <p class="mut">Opcional. Se guarda sola y aparece en la sesión, debajo del nombre.</p>
+    <label class="interruptor"><input type="checkbox" id="cali-ej"${esCali(n) ? ' checked' : ''}>
+      <span><b>De calistenia</b><span class="mut">Se hace con el peso corporal. Solo estos ejercicios se pueden añadir a las sesiones de calistenia.</span></span></label></div>`, 'Listo');
   ui.ficha = n;
 }
 function refrescarFotoFicha() {
@@ -773,23 +989,24 @@ function vistaInicio() {
   const f = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   cabecera('Entrenar', null, f.charAt(0).toUpperCase() + f.slice(1));
   const ss = sesiones();
+  const reco = recomendacion(ss);
   let h = '<div class="pila">';
   h += avisoInstalar();
   if (!registros.length) {
     h += `<div class="aviso"><b>Aún no hay datos.</b> Importa tu <i>entrenos.csv</i> para que cada sesión empiece con lo que hiciste la última vez.<br><button class="btn" data-action="ir" data-tab="datos">Ir a Datos</button></div>`;
   } else {
     h += heroHTML(ss);
+    h += recoHTML(reco);
     if (meta.pendientes > 0) {
       h += `<div class="aviso"><b>${meta.pendientes} ${meta.pendientes === 1 ? 'sesión' : 'sesiones'} sin copia de seguridad.</b> Exporta el CSV de vez en cuando para no perder nada si se borran los datos del móvil.<br><button class="btn" data-action="exportar">Exportar CSV</button></div>`;
     }
   }
   h += '</div><h2 class="seccion">Nueva sesión</h2><div class="tipos">';
-  const toca = tocaHoy(ss);
   for (const t of TIPOS) {
     const u = ultimaSesion(t.nombre, ss);
     const cuando = u ? `${hace(u.fecha)} · ${plural(u.recs.length, 'ejercicio', 'ejercicios')}` : 'Sin sesiones todavía';
     h += `<button class="card tipo" style="${cv(t.color)}" data-action="empezar" data-tipo="${esc(t.nombre)}">
-      ${toca === t.nombre ? '<span class="badge">Te toca</span>' : ''}
+      ${reco?.tipo === t.nombre ? `<span class="badge">${reco.yaHoy ? 'Próxima' : 'Te toca'}</span>` : ''}
       <span class="ico">${ICONOS[t.color]}</span>
       <span class="nom">${esc(t.corto)}</span><span class="det">${esc(t.detalle)}</span>
       <span class="cuando">${esc(cuando)}</span></button>`;
@@ -830,19 +1047,66 @@ function racha(ss) {
   while (sem.has(l)) { n++; l = sumarDias(l, -7); }
   return n;
 }
-// Si estás rotando varios tipos (últimas 3 semanas), el que hace más que no haces
-function tocaHoy(ss) {
-  const lim = sumarDias(hoy(), -21);
-  const rec = TIPOS.map(t => [t.nombre, ultimaSesion(t.nombre, ss)]).filter(([, u]) => u && u.fecha >= lim);
-  if (rec.length < 2) return null;
-  rec.sort((a, b) => a[1].fecha.localeCompare(b[1].fecha));
-  return rec[0][1].fecha === hoy() ? null : rec[0][0];
+// ---------- Recomendación: qué sesión toca ----------
+// Enfoque de una sesión según sus ejercicios (no por su nombre): una full body o de calistenia
+// con casi todo dominadas cuenta como de espalda
+function enfoque(s) {
+  const c = { Espalda: 0, Pecho: 0, Pierna: 0 };
+  for (const r of s.recs) { const g = grupoEj(r.ejercicio); if (g in c) c[g]++; }
+  const foco = c.Pierna > c.Espalda + c.Pecho ? 'Pierna' : c.Espalda > c.Pecho ? 'Espalda' : c.Pecho > c.Espalda ? 'Pecho' : null;
+  return { foco, pierna: c.Pierna };
+}
+// Dos principales a la semana: si ya has hecho una, toca la otra; si es semana nueva, alterna con la última.
+// Si la última sesión apenas trabajó pierna, la siguiente lleva pierna.
+function recomendacion(ss = sesiones()) {
+  if (!ss.length) return null;
+  const t = hoy(), lunes = lunesDe(t);
+  const ult = ss[0], eu = enfoque(ult);
+  const semana = ss.filter(s => s.fecha >= lunes && s.fecha <= t).map(enfoque);
+  const hechas = new Set(semana.map(e => e.foco));
+  const piernaSemana = semana.reduce((n, e) => n + e.pierna, 0);
+  const prev = ss.map(enfoque).find(e => e.foco === 'Espalda' || e.foco === 'Pecho')?.foco || null;
+  let foco;
+  if (hechas.has('Espalda') && hechas.has('Pecho')) foco = piernaSemana < PIERNA_SEMANA ? 'Pierna' : null;
+  else if (hechas.has('Espalda')) foco = 'Pecho';
+  else if (hechas.has('Pecho')) foco = 'Espalda';
+  else foco = prev === 'Espalda' ? 'Pecho' : 'Espalda';
+  const masPierna = (foco === 'Espalda' || foco === 'Pecho') && eu.foco !== 'Pierna' && eu.pierna <= POCA_PIERNA;
+  return { foco, masPierna, tipo: foco && PRINCIPAL[foco], ult, eu, prev, hechas, piernaSemana, yaHoy: ult.fecha === t };
+}
+const nombreReco = r => !r.foco ? 'Sesión libre' : r.foco + (r.masPierna ? ' + pierna' : '');
+function recoHTML(r) {
+  if (!r) return '';
+  const min = f => ({ Espalda: 'espalda', Pecho: 'pecho', Pierna: 'pierna' }[f] || 'cuerpo completo');
+  const otro = r.foco === 'Espalda' ? 'Pecho' : 'Espalda';
+  let porque;
+  if (r.foco === 'Espalda' || r.foco === 'Pecho') {
+    porque = r.hechas.has(otro) ? `Esta semana ya has hecho ${min(otro)}; te falta ${min(r.foco)}.`
+      : r.prev ? `Tu última sesión principal fue de ${min(r.prev)}, así que ahora toca ${min(r.foco)}.`
+      : `Empieza la semana con ${min(r.foco)}.`;
+    if (r.masPierna) {
+      porque += ` La ${r.yaHoy ? 'de hoy' : 'última'} (${r.ult.sesion}, de ${min(r.eu.foco)}) apenas trabajó pierna`
+        + `${r.eu.pierna ? ` (${plural(r.eu.pierna, 'ejercicio', 'ejercicios')})` : ''}: esta incluye ${PIERNA_EXTRA} ejercicios de pierna.`;
+    }
+  } else if (r.foco === 'Pierna') {
+    porque = `Ya has hecho espalda y pecho esta semana, pero solo ${plural(r.piernaSemana, 'ejercicio', 'ejercicios')} de pierna.`;
+  } else {
+    porque = 'Ya has hecho espalda y pecho esta semana, con pierna incluida. Si entrenas, elige libre: full body o calistenia.';
+  }
+  const estado = (f, ok, txt) => `<span class="estado${ok ? ' ok' : ''}" style="${cv(COLOR_GRUPO[f])}">${ok ? '✓ ' : ''}${txt}</span>`;
+  const color = r.foco ? colorSesion(r.tipo) : 'full';
+  const nombre = nombreReco(r);
+  return `<section class="card reco" style="${cv(color)}">
+    <div class="reco-cab"><span class="ico">${ICONOS[color]}</span><div class="txt"><p class="ceja">${r.yaHoy ? 'Próxima sesión' : 'Hoy te toca'}</p><h2>${esc(nombre)}</h2></div></div>
+    <p class="sub">${esc(porque)}</p>
+    <div class="semana"><span class="mut">Esta semana</span>${estado('Espalda', r.hechas.has('Espalda'), 'Espalda')}${estado('Pecho', r.hechas.has('Pecho'), 'Pecho')}${estado('Pierna', r.piernaSemana >= PIERNA_SEMANA, `Pierna · ${r.piernaSemana} ej.`)}</div>
+    ${r.foco && !r.yaHoy ? `<button class="btn primario bloque" data-action="empezar-reco">Empezar ${esc(nombre.toLowerCase())}</button>` : ''}
+  </section>`;
 }
 
-// Full body: tus ejercicios más habituales de cada grupo, evitando si se puede los de la última
-function sugerirFull(ultima) {
+// Tus ejercicios de cada grupo, de más a menos habituales (primero lo de los últimos 4 meses)
+function habituales() {
   const lim = sumarDias(hoy(), -120);
-  const evitar = new Set(ultima ? ultima.recs.map(r => r.ejercicio) : []);
   const cand = new Map();
   for (const [n, recs] of porEjercicio()) {
     const g = grupoEj(n);
@@ -850,27 +1114,44 @@ function sugerirFull(ultima) {
     const dias = new Set(recs.map(r => r.fecha));
     cand.get(g).push({ n, rec: [...dias].filter(f => f >= lim).length, tot: dias.size });
   }
-  const out = [];
-  for (const [g, k] of PLAN_FULL) {
-    const l = (cand.get(g) || []).sort((a, b) => b.rec - a.rec || b.tot - a.tot);
-    out.push(...[...l.filter(c => !evitar.has(c.n)), ...l.filter(c => evitar.has(c.n))].slice(0, k).map(c => c.n));
-  }
-  return out;
+  for (const l of cand.values()) l.sort((a, b) => b.rec - a.rec || b.tot - a.tot);
+  return cand;
 }
-function pulsarFull() {
-  const u = ultimaSesion(FULL);
-  const sug = registros.length ? sugerirFull(u) : [];
-  if (!u && !sug.length) return empezar(FULL, 'vacia');
-  const opcion = (modo, ico, titulo, sub) => `<button class="eleccion" data-action="empezar" data-tipo="${esc(FULL)}" data-modo="${modo}">
-    <span class="ico sm" style="${cv('full')}">${ICONOS[ico]}</span><span class="txt"><b>${esc(titulo)}</b><span class="mut">${esc(sub)}</span></span></button>`;
+// k ejercicios del grupo g, dejando para el final los de «evitar» y sin repetir los de «fuera»
+function elegir(cand, g, k, evitar, fuera = new Set()) {
+  const l = (cand.get(g) || []).map(c => c.n).filter(n => !fuera.has(n));
+  return [...l.filter(n => !evitar.has(n)), ...l.filter(n => evitar.has(n))].slice(0, k);
+}
+// Full body: tus ejercicios más habituales de cada grupo, evitando si se puede los de la última
+function sugerirFull(ultima) {
+  const cand = habituales(), evitar = new Set(ultima ? ultima.recs.map(r => r.ejercicio) : []);
+  return PLAN_FULL.flatMap(([g, k]) => elegir(cand, g, k, evitar));
+}
+// «+ pierna»: completa hasta PIERNA_EXTRA ejercicios de pierna, rotando respecto a la última vez que hiciste pierna
+function anadirPierna(nombres) {
+  const ya = nombres.filter(n => grupoEj(n) === 'Pierna').length;
+  if (ya >= PIERNA_EXTRA) return nombres;
+  const ultP = sesiones().find(s => s.recs.some(r => grupoEj(r.ejercicio) === 'Pierna'));
+  const evitar = new Set(ultP ? ultP.recs.map(r => r.ejercicio) : []);
+  return [...nombres, ...elegir(habituales(), 'Pierna', PIERNA_EXTRA - ya, evitar, new Set(nombres))];
+}
+const sinPseudo = recs => recs.map(r => r.ejercicio).filter(n => !RUT_PSEUDO(n));
+// Full body y calistenia: elegir entre repetir la última, una propuesta o empezar vacía
+function elegirModo(tipo) {
+  const u = ultimaSesion(tipo), t = tipoDe(tipo), cali = tipo === CALI;
+  const sug = cali ? CALI_BASE.map(x => x[0]) : registros.length ? sugerirFull(u) : [];
+  if (!u && !sug.length) return empezar(tipo, 'vacia');
+  const opcion = (modo, ico, titulo, sub) => `<button class="eleccion" data-action="empezar" data-tipo="${esc(tipo)}" data-modo="${modo}">
+    <span class="ico sm" style="${cv(t.color)}">${ICONOS[ico]}</span><span class="txt"><b>${esc(titulo)}</b><span class="mut">${esc(sub)}</span></span></button>`;
   let h = '<div class="lista-sel">';
-  if (u) h += opcion('ultima', 'repetir', 'Repetir la última', `${fCorta(u.fecha)} · ${u.recs.map(r => r.ejercicio).join(' · ')}`);
-  if (sug.length) {
+  if (u) h += opcion('ultima', 'repetir', 'Repetir la última', `${fCorta(u.fecha)} · ${sinPseudo(u.recs).join(' · ')}`);
+  if (cali) h += opcion('base', 'sugerir', 'Rutina base', sug.join(' · '));
+  else if (sug.length) {
     h += opcion('sugerida', 'sugerir', u ? 'Combinación nueva' : 'Combinación sugerida',
       (u ? 'Tus ejercicios habituales, cambiando los de la última vez: ' : 'Tus ejercicios más habituales de cada grupo: ') + sug.join(' · '));
   }
-  h += opcion('vacia', 'mas', 'Empezar vacía', 'Elige tú los ejercicios uno a uno');
-  abrirHoja('Full body', h + '</div>');
+  h += opcion('vacia', 'mas', 'Empezar vacía', cali ? 'Solo podrás añadir ejercicios con tu peso corporal' : 'Elige tú los ejercicios uno a uno');
+  abrirHoja(t.corto, h + '</div>');
 }
 function abrirOtra() {
   const otras = new Map();
@@ -898,15 +1179,108 @@ function nuevoItem(nombre, porTiempo = false) {
     notas: '', hecho: false,
   };
 }
-// modo: 'ultima' (copia la última sesión de ese tipo), 'sugerida' (full body propuesta) o 'vacia'
-function empezar(tipo, modo) {
+// modo: 'ultima' (copia la última sesión de ese tipo), 'sugerida' (full body propuesta), 'base' (rutina base
+// de calistenia) o 'vacia'. masPierna añade ejercicios de pierna (recomendación «+ pierna»).
+function empezar(tipo, modo, masPierna = false) {
   const u = ultimaSesion(tipo);
-  if (!modo) modo = u ? 'ultima' : tipo === FULL ? 'sugerida' : 'vacia';
-  const nombres = modo === 'ultima' && u ? u.recs.map(r => r.ejercicio) : modo === 'sugerida' ? sugerirFull(u) : [];
-  borrador = { sesion: tipo, fecha: hoy(), editando: null, sugerida: modo === 'sugerida' && nombres.length > 0, items: nombres.map(n => nuevoItem(n)) };
+  if (!modo) modo = u ? 'ultima' : tipo === FULL ? 'sugerida' : tipo === CALI ? 'base' : 'vacia';
+  let nombres = modo === 'ultima' && u ? sinPseudo(u.recs) : modo === 'sugerida' ? sugerirFull(u)
+    : modo === 'base' ? CALI_BASE.map(x => x[0]) : [];
+  const antes = nombres.length;
+  if (masPierna) nombres = anadirPierna(nombres);
+  const extra = nombres.length - antes;
+  const corto = (tipoDe(tipo)?.corto || tipo).toLowerCase();
+  const ayuda = extra ? `${modo === 'ultima' ? `Tu última sesión de ${corto}` : 'Sesión'} más ${plural(extra, 'ejercicio', 'ejercicios')} de pierna. Ajusta y marca ✓ al terminar cada uno.`
+    : modo === 'base' ? 'Rutina base de calistenia. Ajusta y marca ✓ al terminar cada ejercicio.' : '';
+  const items = nombres.map(n => nuevoItem(n));
+  borrador = {
+    sesion: tipo, fecha: hoy(), editando: null, sugerida: modo === 'sugerida' && nombres.length > 0, ayuda,
+    items, rutinas: rutinasIniciales(tipo, items),
+  };
+  ui.editRutina = null;
   guardarBorrador();
   render();
   window.scrollTo(0, 0);
+}
+
+// ---------- Calentamiento y vuelta a la calma ----------
+const lineas = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
+const rutinasDe = tipo => RUTINAS[colorSesion(tipo)] || RUTINAS.full;
+// Las sesiones de espalda, pecho o calistenia con 2 o más ejercicios de pierna calientan y estiran también pierna
+function llevaPierna(tipo, items) {
+  const r = rutinasDe(tipo);
+  return r !== RUTINAS.pierna && r !== RUTINAS.full && items.filter(i => grupoEj(i.ejercicio) === 'Pierna').length >= 2;
+}
+// Mete las líneas extra (sin repetir) antes de la serie de aproximación, si la hay
+function conExtra(ls, extra) {
+  const ya = new Set(ls.map(clave)), nuevas = extra.filter(l => !ya.has(clave(l)));
+  const i = ls.findIndex(l => clave(l).includes('aproximacion'));
+  return i < 0 ? [...ls, ...nuevas] : [...ls.slice(0, i), ...nuevas, ...ls.slice(i)];
+}
+// Texto de la rutina: tu versión para ese tipo o la sugerida, más pierna si hace falta
+function rutinaTexto(tipo, c, items, sugerida = false) {
+  let ls = (!sugerida && lineas(plantillas[tipo]?.[c])) || [];
+  if (!ls.length) ls = rutinasDe(tipo)[c];
+  if (llevaPierna(tipo, items)) ls = conExtra(ls, RUTINAS.extraPierna[c]);
+  return ls.join('\n');
+}
+function rutinasIniciales(tipo, items) {
+  return Object.fromEntries(CAMPOS_RUT.map(c => [c, { texto: rutinaTexto(tipo, c, items), hecho: false }]));
+}
+// Lo que escribes se recuerda para las próximas sesiones de ese tipo (sin la pierna añadida automáticamente)
+function guardarPlantilla(tipo, c, texto) {
+  const base = rutinasDe(tipo)[c];
+  const extra = new Set(RUTINAS.extraPierna[c].filter(l => !base.includes(l)).map(clave));
+  const ls = lineas(texto).filter(l => !extra.has(clave(l)));
+  const p = plantillas[tipo] || {};
+  if (!ls.length || ls.join('\n') === base.join('\n')) delete p[c]; else p[c] = ls.join('\n');
+  if (Object.keys(p).length) plantillas[tipo] = p; else delete plantillas[tipo];
+  guardarPlantillas();
+}
+function rutinaHTML(c) {
+  const r = borrador.rutinas[c], m = RUT[c], ls = lineas(r.texto);
+  const editando = ui.editRutina === c;
+  const corto = (tipoDe(borrador.sesion)?.corto || borrador.sesion).toLowerCase();
+  let cuerpo;
+  if (editando) {
+    cuerpo = `<textarea class="rut-txt" data-rutina-txt="${c}" rows="${Math.max(4, ls.length + 1)}" aria-label="${m.titulo}">${esc(r.texto)}</textarea>
+      <p class="mut">Un ejercicio por línea. Se recordará para tus próximas sesiones de ${esc(corto)}.</p>
+      <div class="fila-btn"><button class="btn mini" data-action="rutina-sugerida">Restaurar sugerido</button><button class="btn mini primario" data-action="rutina-listo">Listo</button></div>`;
+  } else if (r.hecho) {
+    cuerpo = '';
+  } else {
+    cuerpo = ls.length ? `<ul class="pasos">${ls.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '<p class="mut" style="margin-top:8px">Vacío. Toca «Editar» para escribir el tuyo.</p>';
+  }
+  return `<article class="card rutina${r.hecho ? ' hecho' : ''}" data-rutina="${c}" style="${cv(m.color)}">
+    <div class="ej-cab"><span class="ico sm" aria-hidden="true">${ICONOS[m.icono]}</span>
+      <div class="txt"><p class="eti">${m.eti}</p><h3>${m.titulo}</h3>${r.hecho ? `<p class="mut">Hecho · ${plural(ls.length, 'ejercicio', 'ejercicios')}</p>` : ''}</div>
+      <button class="check" data-action="rutina-hecha" aria-pressed="${r.hecho}" aria-label="${m.titulo} hecho">${CHECK}</button></div>
+    ${cuerpo}
+    ${editando ? '' : `<div class="ej-pie"><span class="esp"></span><button class="link" data-action="rutina-editar">${r.hecho ? 'Ver o editar' : 'Editar'}</button></div>`}
+  </article>`;
+}
+function refrescarRutina(c) {
+  const card = document.querySelector(`.rutina[data-rutina="${c}"]`);
+  if (card) card.outerHTML = rutinaHTML(c);
+}
+// Cambiar el tipo de la sesión en curso (o de una que editas). El calentamiento y los estiramientos
+// que no has tocado pasan a ser los del tipo nuevo.
+function cambiarTipo(nuevo) {
+  const viejo = borrador.sesion;
+  if (!nuevo || nuevo === viejo) return;
+  const antes = rutinasIniciales(viejo, borrador.items), despues = rutinasIniciales(nuevo, borrador.items);
+  for (const c of CAMPOS_RUT) {
+    const r = borrador.rutinas[c];
+    if (!r.hecho && r.texto === antes[c].texto) r.texto = despues[c].texto;
+  }
+  borrador.sesion = nuevo;
+  ui.editRutina = null;
+  guardarBorrador();
+  vistaBorrador();
+  if (nuevo === CALI) {
+    const n = borrador.items.filter(i => !esCali(i.ejercicio)).length;
+    if (n) toast(`${plural(n, 'ejercicio no es', 'ejercicios no son')} de calistenia`);
+  }
 }
 
 // ---------- Entrenar: sesión en curso ----------
@@ -920,7 +1294,7 @@ function campoHTML(it, campo, etiqueta) {
 function itemHTML(it) {
   const u = registros.length ? ultimoDe(it.ejercicio) : null;
   const ult = u ? `Última: ${descr(u)} · ${fCorta(u.fecha)}` : 'Ejercicio nuevo';
-  const tiempo = it.segundos != null;
+  const tiempo = it.segundos != null, cali = borrador.sesion === CALI;
   // La etiqueta de grupo solo aparece si la sesión mezcla grupos o el ejercicio es de otro grupo
   const g = grupoEj(it.ejercicio), gs = tipoDe(borrador.sesion)?.grupo;
   // Tocar el nombre (o la foto) abre su ficha; foto y descripción solo se ven si existen
@@ -931,9 +1305,9 @@ function itemHTML(it) {
       <h3><button class="nombre-ej" data-action="ficha" data-nombre="${n}">${n}<span class="chev-ej" aria-hidden="true">›</span></button></h3>
       <p class="mut">${esc(ult)}</p>${desc ? `<p class="desc-ej">${esc(desc)}</p>` : ''}</div>
       <button class="check" data-action="hecho" aria-pressed="${it.hecho}" aria-label="Hecho">${CHECK}</button></div>
-    <div class="campos">${campoHTML(it, 'series', 'Series')}${tiempo ? campoHTML(it, 'segundos', 'Segundos') : campoHTML(it, 'reps', 'Reps') + campoHTML(it, 'peso', 'Kg')}</div>
+    <div class="campos">${campoHTML(it, 'series', 'Series')}${tiempo ? campoHTML(it, 'segundos', 'Segundos') : campoHTML(it, 'reps', 'Reps') + campoHTML(it, 'peso', cali ? 'Lastre' : 'Kg')}</div>
     <div class="ej-pie">
-      ${tiempo ? '' : `<label><input type="checkbox" data-campo="lado"${it.lado ? ' checked' : ''}> cada lado</label>`}
+      ${tiempo || (cali && !it.lado) ? '' : `<label><input type="checkbox" data-campo="lado"${it.lado ? ' checked' : ''}> cada lado</label>`}
       <span class="chip-pr"${esRecord(it) ? '' : ' hidden'}>Récord</span>
       <span class="esp"></span>
       <button class="link" data-action="nota">${it.notas ? 'Nota ✓' : 'Nota'}</button>
@@ -965,17 +1339,22 @@ function progresoHTML() {
 }
 function vistaBorrador() {
   cabecera(borrador.editando ? 'Editar sesión' : 'Sesión en curso');
-  const ayuda = borrador.editando ? 'Cambia lo que necesites y vuelve a guardar.'
+  const ayuda = borrador.editando ? 'Cambia lo que necesites y vuelve a guardar. Toca el nombre para cambiar el tipo de sesión.'
+    : borrador.ayuda ? borrador.ayuda
     : borrador.sugerida ? 'Combinación sugerida con tus ejercicios habituales. Cambia o quita lo que quieras y marca ✓ al terminar cada uno.'
     : 'Valores de tu última vez. Ajusta y marca ✓ al terminar cada ejercicio.';
   const hechos = borrador.items.filter(i => i.hecho).length;
+  const tipos = [...new Set([...TIPOS.map(t => t.nombre), ...sesiones().map(s => s.sesion), borrador.sesion])];
   let h = `<div class="pila"><div class="card sesion-cab" style="${cv(colorSesion(borrador.sesion))}">
-    <div class="sesion-fila">${icono(borrador.sesion)}<h2>${esc(borrador.sesion)}</h2>
+    <div class="sesion-fila">${icono(borrador.sesion)}<h2 class="sel-tipo"><span>${esc(borrador.sesion)}</span><span class="flecha" aria-hidden="true">▾</span>
+      <select data-campo="sesion" aria-label="Tipo de sesión">${tipos.map(n => `<option${n === borrador.sesion ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></h2>
     <input type="date" data-campo="fecha" value="${borrador.fecha}" max="${hoy()}" aria-label="Fecha"></div>
     <p class="mut">${esc(ayuda)}</p><div id="progreso-ses">${progresoHTML()}</div></div>`;
+  h += rutinaHTML('calentamiento');
   h += borrador.items.map(itemHTML).join('');
   if (!borrador.items.length) h += '<div class="vacio">Añade el primer ejercicio.</div>';
   h += `<button class="btn bloque" data-action="anadir">+ Añadir ejercicio</button>
+    ${rutinaHTML('calma')}
     <button class="btn bloque peligro" data-action="descartar">${borrador.editando ? 'Cancelar edición' : 'Descartar sesión'}</button></div>
     <div class="barra-guardar"><button class="btn primario" data-action="guardar" id="btn-guardar"${hechos ? '' : ' disabled'}>Guardar sesión${hechos ? ` (${hechos})` : ''}</button></div>`;
   $vista.innerHTML = h;
@@ -1001,10 +1380,20 @@ function guardarSesion() {
   const hechos = borrador.items.filter(i => i.hecho);
   if (!hechos.length) return toast('Marca con ✓ los ejercicios que has hecho');
   const k = borrador.fecha + '|' + borrador.sesion;
-  if (!borrador.editando && registros.some(r => r.fecha + '|' + r.sesion === k)
+  if (k !== borrador.editando && registros.some(r => r.fecha + '|' + r.sesion === k)
       && !confirm(`Ya tienes una sesión de ${borrador.sesion} el ${fCorta(borrador.fecha)}. ¿Añadir estos ejercicios a esa sesión?`)) return;
   const records = hechos.filter(esRecord).length;
-  if (borrador.editando) registros = registros.filter(r => r.fecha + '|' + r.sesion !== borrador.editando);
+  // Calentamiento y vuelta a la calma: solo si los has marcado como hechos
+  const info = {};
+  for (const c of CAMPOS_RUT) {
+    const r = borrador.rutinas?.[c];
+    if (r?.hecho && lineas(r.texto).length) info[c] = lineas(r.texto).join('\n');
+  }
+  if (borrador.editando) {
+    registros = registros.filter(r => r.fecha + '|' + r.sesion !== borrador.editando);
+    delete infoSes[borrador.editando];
+  }
+  if (Object.keys(info).length) infoSes[k] = { ...infoSes[k], ...info };
   for (const it of hechos) {
     const r = {
       fecha: borrador.fecha, sesion: borrador.sesion, ejercicio: it.ejercicio,
@@ -1017,10 +1406,12 @@ function guardarSesion() {
   }
   ordenar();
   if (!guardarRegistros()) return;
+  guardarInfo();
   meta.pendientes++;
   guardarMeta();
   pedirPersistencia();
   borrador = null;
+  ui.editRutina = null;
   guardarBorrador();
   render();
   window.scrollTo(0, 0);
@@ -1032,7 +1423,8 @@ function abrirSelector() {
   ui.selGrupo = 'Todos';
   ui.nuevoTiempo = false;
   ui.nuevoGrupo = null;
-  abrirHoja('Añadir ejercicio', `<input class="buscador" id="buscar-ej" type="search" placeholder="Buscar o escribir uno nuevo" autocomplete="off" autocorrect="off">
+  const ph = borrador.sesion === CALI ? 'Buscar ejercicio con tu peso corporal' : 'Buscar o escribir uno nuevo';
+  abrirHoja('Añadir ejercicio', `<input class="buscador" id="buscar-ej" type="search" placeholder="${ph}" autocomplete="off" autocorrect="off">
     <div class="chips" id="chips-sel" style="margin-top:10px"></div><div class="lista-sel" id="lista-ej"></div>`);
   listaSelector();
   document.getElementById('buscar-ej').focus();
@@ -1045,15 +1437,20 @@ function listaSelector() {
   const ya = new Set(borrador.items.map(i => i.ejercicio));
   const qk = clave(q);
   const tokens = qk.split(' ').filter(Boolean);
-  const usados = new Set([...m.keys()].map(grupoEj));
+  const coincide = n => tokens.every(t => clave(n).includes(t));
+  // En calistenia solo salen los ejercicios con el peso corporal
+  const soloCali = borrador.sesion === CALI;
+  const permitidos = [...m.keys()].filter(n => !soloCali || esCali(n));
+  const usados = new Set(permitidos.map(grupoEj));
   if (!usados.has(ui.selGrupo)) ui.selGrupo = 'Todos';
   const chips = document.getElementById('chips-sel');
   chips.hidden = usados.size < 2;
   chips.innerHTML = ['Todos', ...GRUPOS.filter(g => usados.has(g))].map(g =>
     `<button class="chip"${g === 'Todos' ? '' : ` style="${cv(colorGrupo(g))}"`} data-action="sel-grupo" data-grupo="${g}" aria-pressed="${ui.selGrupo === g}">${g}</button>`).join('');
-  const nombres = [...m.keys()]
-    .filter(n => (ui.selGrupo === 'Todos' || grupoEj(n) === ui.selGrupo) && tokens.every(t => clave(n).includes(t)))
+  const nombres = permitidos
+    .filter(n => (ui.selGrupo === 'Todos' || grupoEj(n) === ui.selGrupo) && coincide(n))
     .sort((a, b) => uso(b) - uso(a) || total(b) - total(a) || a.localeCompare(b, 'es'));
+  const ocultos = soloCali && tokens.length ? [...m.keys()].filter(n => !esCali(n) && coincide(n)).length : 0;
   let h = '';
   for (const n of nombres) {
     const u = ultimoDe(n), g = grupoEj(n);
@@ -1061,10 +1458,15 @@ function listaSelector() {
       <span class="punto"></span><span class="txt"><b>${esc(n)}</b><span class="mut">${ya.has(n) ? 'Ya está en la sesión' : esc(descr(u) + ' · ' + fCorta(u.fecha))}</span></span>
       <span class="gr">${g}</span></button>`;
   }
+  if (ocultos) {
+    h += `<p class="mut aviso-cali">${ocultos === 1 ? '1 ejercicio que coincide no es' : `${ocultos} ejercicios que coinciden no son`} de calistenia (máquina, polea o pesas). Si alguno lo haces con tu peso, márcalo como calistenia en su ficha.</p>`;
+  }
   const existe = [...m.keys(), ...ya].some(n => clave(n) === qk);
-  if (qk && !existe) {
-    const nombre = q.trim().replace(/\s+/g, ' ');
-    const cap = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+  const nombre = q.trim().replace(/\s+/g, ' ');
+  const cap = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+  if (qk && !existe && soloCali && EQUIPO.test(qk)) {
+    h += `<p class="mut aviso-cali">«${esc(cap)}» lleva máquina o pesas, así que no se puede añadir a una sesión de calistenia.</p>`;
+  } else if (qk && !existe) {
     const gDef = ui.nuevoGrupo || (ui.selGrupo !== 'Todos' ? ui.selGrupo : tipoDe(borrador.sesion)?.grupo || 'Otros');
     h += `<div class="crear-box"><b>+ Crear «${esc(cap)}»</b>
       <div class="segmentado"><button data-action="nuevo-tipo" aria-pressed="${!ui.nuevoTiempo}">Series, reps y kg</button><button data-action="nuevo-tipo" data-tiempo="1" aria-pressed="${ui.nuevoTiempo}">Por tiempo</button></div>
@@ -1107,11 +1509,14 @@ function vistaProgreso() {
     $vista.innerHTML = '<div class="vacio">Cuando tengas sesiones guardadas verás aquí tu progreso por ejercicio.</div>';
     return;
   }
-  const usados = new Set([...porEjercicio().keys()].map(grupoEj));
+  const nombres = [...porEjercicio().keys()];
+  const usados = new Set(nombres.map(grupoEj));
+  if (nombres.some(esCali)) usados.add(CALI);
   if (ui.grupo !== 'Todos' && !usados.has(ui.grupo)) ui.grupo = 'Todos';
-  const grupos = ['Todos', ...GRUPOS.filter(g => usados.has(g))];
+  const grupos = ['Todos', ...GRUPOS.filter(g => usados.has(g)), ...(usados.has(CALI) ? [CALI] : [])];
+  const colorChip = g => g === CALI ? 'cali' : colorGrupo(g);
   $vista.innerHTML = `<div class="pila"><input class="buscador" id="buscar-prog" type="search" placeholder="Buscar ejercicio" value="${esc(ui.buscar)}" autocomplete="off">
-    <div class="chips">${grupos.map(g => `<button class="chip"${g === 'Todos' ? '' : ` style="${cv(colorGrupo(g))}"`} data-action="grupo" data-grupo="${g}" aria-pressed="${ui.grupo === g}">${g}</button>`).join('')}</div>
+    <div class="chips">${grupos.map(g => `<button class="chip"${g === 'Todos' ? '' : ` style="${cv(colorChip(g))}"`} data-action="grupo" data-grupo="${g}" aria-pressed="${ui.grupo === g}">${g}</button>`).join('')}</div>
     <div class="card lista" id="lista-prog"></div></div>`;
   listaProgreso();
 }
@@ -1119,7 +1524,7 @@ function listaProgreso() {
   const m = porEjercicio();
   const tokens = clave(ui.buscar).split(' ').filter(Boolean);
   const filas = [...m.entries()]
-    .filter(([n]) => (ui.grupo === 'Todos' || grupoEj(n) === ui.grupo) && tokens.every(t => clave(n).includes(t)))
+    .filter(([n]) => (ui.grupo === 'Todos' || (ui.grupo === CALI ? esCali(n) : grupoEj(n) === ui.grupo)) && tokens.every(t => clave(n).includes(t)))
     .sort((a, b) => b[1][b[1].length - 1].fecha.localeCompare(a[1][a[1].length - 1].fecha) || b[1].length - a[1].length);
   const el = document.getElementById('lista-prog');
   if (!filas.length) { el.innerHTML = '<p class="vacio">Ningún ejercicio coincide.</p>'; return; }
@@ -1299,7 +1704,9 @@ function vistaHistorial() {
     h += `<div class="card ses${abierta ? ' abierta' : ''}"><button class="ses-cab" data-action="abrir-ses" data-clave="${esc(s.clave)}" aria-expanded="${abierta}">
       ${icono(s.sesion, ' sm')}<span class="txt"><b>${esc(s.sesion)}</b><span class="mut">${dia} ${fCorta(s.fecha)} · ${plural(s.recs.length, 'ejercicio', 'ejercicios')}${vol ? ' · ' + fVol(vol) : ''}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
     if (abierta) {
-      h += `<div class="ses-cuerpo"><ul>${s.recs.map(r => `<li style="${cv(colorGrupo(grupoEj(r.ejercicio)))}"><span><i class="punto"></i>${esc(r.ejercicio)}</span><span>${esc(descr(r))}</span></li>`).join('')}</ul>
+      const inf = infoSes[s.clave] || {};
+      const rut = c => inf[c] ? `<div class="rut-h"><b>${RUT[c].titulo}</b>${esc(lineas(inf[c]).join(' · '))}</div>` : '';
+      h += `<div class="ses-cuerpo">${rut('calentamiento')}<ul>${s.recs.map(r => `<li style="${cv(colorGrupo(grupoEj(r.ejercicio)))}"><span><i class="punto"></i>${esc(r.ejercicio)}</span><span>${esc(descr(r))}</span></li>`).join('')}</ul>${rut('calma')}
         <div class="fila-btn"><button class="btn" data-action="editar-ses" data-clave="${esc(s.clave)}">Editar</button><button class="btn peligro" data-action="borrar-ses" data-clave="${esc(s.clave)}">Borrar</button></div></div>`;
     }
     h += '</div>';
@@ -1309,10 +1716,24 @@ function vistaHistorial() {
 function editarSesion(k) {
   if (borrador && !confirm('Tienes una sesión en curso sin guardar. ¿Descartarla para editar esta?')) return;
   const s = sesiones().find(x => x.clave === k);
-  borrador = {
-    sesion: s.sesion, fecha: s.fecha, editando: k,
-    items: s.recs.map(r => ({ id: uid(), ejercicio: r.ejercicio, series: r.series, reps: r.reps, segundos: r.segundos, peso: r.peso_kg, lado: !!r.por_lado, notas: r.notas || '', hecho: true })),
-  };
+  const inf = infoSes[k] || {}, items = [];
+  // Un registro «Calentamiento» o «Estiramientos» de antes pasa a su campo (si la sesión no lo tiene ya)
+  const pseudo = {};
+  for (const r of s.recs) {
+    const c = RUT_PSEUDO(r.ejercicio);
+    if (c && !inf[c] && !pseudo[c] && (r.notas || r.original)) {
+      pseudo[c] = (r.notas || r.original).split(/\.\s+|\n/).map(x => x.trim().replace(/\.$/, '')).filter(Boolean).join('\n');
+      continue;
+    }
+    items.push({ id: uid(), ejercicio: r.ejercicio, series: r.series, reps: r.reps, segundos: r.segundos, peso: r.peso_kg, lado: !!r.por_lado, notas: r.notas || '', hecho: true });
+  }
+  const rutinas = rutinasIniciales(s.sesion, items);
+  for (const c of CAMPOS_RUT) {
+    const t = inf[c] || pseudo[c];
+    if (t) rutinas[c] = { texto: t, hecho: true };
+  }
+  borrador = { sesion: s.sesion, fecha: s.fecha, editando: k, items, rutinas };
+  ui.editRutina = null;
   guardarBorrador();
   ui.tab = 'entrenar';
   render();
@@ -1325,8 +1746,16 @@ function aCSV() {
     const s = v == null ? '' : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const filas = registros.map(r => COLS.map(c => celda(c === 'por_lado' ? (r.por_lado ? 'sí' : '')
-    : c === 'grupo' ? grupoEj(r.ejercicio) : c === 'descripcion' ? descripciones[r.ejercicio] : r[c])).join(','));
+  // El calentamiento y la vuelta a la calma van en la primera fila de cada sesión
+  const vistas = new Set();
+  const filas = registros.map(r => {
+    const k = r.fecha + '|' + r.sesion, inf = vistas.has(k) ? {} : infoSes[k] || {};
+    vistas.add(k);
+    return COLS.map(c => celda(c === 'por_lado' ? (r.por_lado ? 'sí' : '')
+      : c === 'grupo' ? grupoEj(r.ejercicio) : c === 'descripcion' ? descripciones[r.ejercicio]
+      : c === 'calistenia' ? (esCali(r.ejercicio) ? 'sí' : '')
+      : c === 'calentamiento' ? inf.calentamiento : c === 'vuelta_calma' ? inf.calma : r[c])).join(',');
+  });
   return [COLS.join(','), ...filas].join('\r\n') + '\r\n';
 }
 // Comparte el archivo (iPhone: «Guardar en Archivos», AirDrop…) o lo descarga. false si se cancela.
@@ -1398,7 +1827,8 @@ function deCSV(texto) {
   const cab = filas[0].map(h => clave(h));
   const idx = Object.fromEntries(COLS.map(c => [c, cab.indexOf(c)]));
   if (idx.fecha < 0 || idx.ejercicio < 0) throw new Error('Faltan las columnas «fecha» y «ejercicio»');
-  const out = [], grupos = {}, descs = {};
+  const out = [], grupos = {}, descs = {}, info = {};
+  const cali = idx.calistenia >= 0 ? {} : null;
   let malas = 0;
   for (const f of filas.slice(1)) {
     const g = c => idx[c] >= 0 ? (f[idx[c]] ?? '').trim() : '';
@@ -1413,31 +1843,44 @@ function deCSV(texto) {
     const gr = canonGrupo(g('grupo'));
     if (gr) grupos[g('ejercicio')] = gr;
     if (g('descripcion')) descs[g('ejercicio')] = g('descripcion');
+    if (cali) cali[g('ejercicio')] = ['si', 'true', '1', 'x'].includes(clave(g('calistenia')));
+    const k = fecha + '|' + (g('sesion') || 'Sin tipo');
+    for (const [c, col] of [['calentamiento', 'calentamiento'], ['calma', 'vuelta_calma']]) {
+      if (g(col) && !info[k]?.[c]) info[k] = { ...info[k], [c]: lineas(g(col)).join('\n') };
+    }
   }
-  return { out, malas, grupos, descs };
+  return { out, malas, grupos, descs, cali, info };
 }
 const firma = r => [r.fecha, r.sesion, r.ejercicio, r.series, r.reps, r.segundos, r.peso_kg, r.por_lado ? 1 : 0].join('|');
 let modoImport = 'reemplazar';
 async function importar(file) {
   if (modoImport === 'fotos') return importarFotos(file);
   try {
-    const { out, malas, grupos, descs } = deCSV(await file.text());
+    const { out, malas, grupos, descs, cali, info } = deCSV(await file.text());
     if (!out.length) throw new Error('No se ha encontrado ninguna fila válida');
     if (modoImport === 'reemplazar') {
       if (registros.length && !confirm(`Esto sustituye tus ${registros.length} registros actuales por los ${out.length} del archivo. ¿Continuar?`)) return;
       registros = out;
+      infoSes = info;
     } else {
       const ya = new Set(registros.map(firma));
       const nuevos = out.filter(r => !ya.has(firma(r)));
       registros = registros.concat(nuevos);
+      for (const [k, v] of Object.entries(info)) infoSes[k] = { ...infoSes[k], ...v };
       toast(`${nuevos.length} registros nuevos añadidos`);
     }
     ordenar();
     if (!guardarRegistros()) return;
+    guardarInfo();
     Object.assign(gruposManual, grupos);
     guardarGrupos();
     Object.assign(descripciones, descs);
     guardarDescripciones();
+    // Calistenia: se queda como marca tuya solo lo que no coincide con lo automático
+    if (cali) {
+      for (const [n, v] of Object.entries(cali)) { if (v === caliAuto(n)) delete caliManual[n]; else caliManual[n] = v; }
+      guardarCali();
+    }
     meta.pendientes = 0;
     guardarMeta();
     pedirPersistencia();
@@ -1459,7 +1902,7 @@ async function vistaDatos() {
       <div class="stats"><div><b>${ss.length}</b><span>sesiones</span></div><div><b>${registros.length}</b><span>registros</span></div><div><b>${desde}</b><span>desde</span></div></div>
       <p class="mut" id="persist" style="margin-top:12px"></p></div>
     <div class="card datos-card"><h2>Copia de seguridad</h2>
-      <p class="sub">Exporta un CSV con las columnas de <i>entrenos.csv</i> más el grupo muscular y la descripción de cada ejercicio. En el iPhone elige «Guardar en Archivos» → «En mi iPhone», o envíatelo al ordenador por AirDrop.</p>
+      <p class="sub">Exporta un CSV con las columnas de <i>entrenos.csv</i> más, de cada ejercicio, el grupo muscular, la descripción y si es de calistenia, y de cada sesión, el calentamiento y la vuelta a la calma. En el iPhone elige «Guardar en Archivos» → «En mi iPhone», o envíatelo al ordenador por AirDrop.</p>
       <p class="mut">Última copia: ${meta.exportado ? fCorta(meta.exportado) : 'nunca'}${meta.pendientes ? ` · ${meta.pendientes} sesiones nuevas desde entonces` : ''}</p>
       <button class="btn primario bloque" data-action="exportar" style="margin-top:12px">Exportar CSV</button></div>
     <div class="card datos-card"><h2>Importar CSV</h2>
@@ -1500,9 +1943,38 @@ document.addEventListener('click', e => {
     case 'ir': ui.tab = b.dataset.tab; render(); break;
     case 'empezar':
       $capa.innerHTML = '';
-      if (b.dataset.tipo === FULL && !b.dataset.modo) pulsarFull();
+      if ((b.dataset.tipo === FULL || b.dataset.tipo === CALI) && !b.dataset.modo) elegirModo(b.dataset.tipo);
       else empezar(b.dataset.tipo, b.dataset.modo);
       break;
+    case 'empezar-reco': {
+      const r = recomendacion();
+      if (r?.tipo) empezar(r.tipo, undefined, r.masPierna);
+      break;
+    }
+    case 'rutina-hecha': {
+      const c = b.closest('.rutina').dataset.rutina, r = borrador.rutinas[c];
+      r.hecho = !r.hecho;
+      if (ui.editRutina === c) ui.editRutina = null;
+      guardarBorrador();
+      refrescarRutina(c);
+      break;
+    }
+    case 'rutina-editar': {
+      const c = b.closest('.rutina').dataset.rutina;
+      ui.editRutina = c;
+      refrescarRutina(c);
+      document.querySelector(`[data-rutina-txt="${c}"]`)?.focus();
+      break;
+    }
+    case 'rutina-listo': ui.editRutina = null; refrescarRutina(b.closest('.rutina').dataset.rutina); break;
+    case 'rutina-sugerida': {
+      const c = b.closest('.rutina').dataset.rutina;
+      borrador.rutinas[c].texto = rutinaTexto(borrador.sesion, c, borrador.items, true);
+      guardarPlantilla(borrador.sesion, c, borrador.rutinas[c].texto);
+      guardarBorrador();
+      refrescarRutina(c);
+      break;
+    }
     case 'empezar-otra': abrirOtra(); break;
     case 'paso': {
       const [card, it] = itemDe(b);
@@ -1556,12 +2028,14 @@ document.addEventListener('click', e => {
     case 'crear-ej':
       gruposManual[b.dataset.nombre] = b.dataset.grupo;
       guardarGrupos();
+      // Lo que creas en una sesión de calistenia queda marcado como de calistenia
+      if (borrador.sesion === CALI) marcarCali(b.dataset.nombre, true);
       anadirEjercicio(b.dataset.nombre, ui.nuevoTiempo);
       break;
     case 'guardar': guardarSesion(); break;
     case 'descartar':
       if (borrador.items.some(i => i.hecho) && !confirm(borrador.editando ? '¿Cancelar la edición? Los cambios se perderán.' : '¿Descartar esta sesión? Lo que has marcado se perderá.')) return;
-      borrador = null; guardarBorrador(); render();
+      borrador = null; ui.editRutina = null; guardarBorrador(); render();
       break;
     case 'grupo': ui.grupo = b.dataset.grupo; vistaProgreso(); break;
     case 'ver-ej': ui.ejercicio = b.dataset.nombre; ui.metrica = 'peso'; render(); window.scrollTo(0, 0); break;
@@ -1576,6 +2050,8 @@ document.addEventListener('click', e => {
       if (!confirm(`¿Borrar la sesión de ${s} del ${fCorta(f)}?`)) return;
       registros = registros.filter(r => r.fecha + '|' + r.sesion !== k);
       guardarRegistros();
+      delete infoSes[k];
+      guardarInfo();
       ui.abierta = null;
       vistaHistorial();
       toast('Sesión borrada');
@@ -1594,7 +2070,9 @@ document.addEventListener('click', e => {
       if (!confirm('¿Borrar TODOS tus entrenamientos de este dispositivo?')) return;
       if (!confirm('Esto no se puede deshacer. ¿Seguro?')) return;
       registros = []; borrador = null; meta = { exportado: null, pendientes: 0 }; gruposManual = {}; descripciones = {};
+      infoSes = {}; plantillas = {}; caliManual = {};
       guardarRegistros(); guardarBorrador(); guardarMeta(); guardarGrupos(); guardarDescripciones();
+      guardarInfo(); guardarPlantillas(); guardarCali();
       guardarFotos([...fotos.keys()].map(n => [n, null])).catch(() => {}).then(render);
       render();
       break;
@@ -1609,7 +2087,7 @@ document.addEventListener('submit', e => {
   // Si ya existe una sesión con ese nombre (sin mirar tildes ni mayúsculas), usar el mismo
   const existente = [...TIPOS.map(t => t.nombre), ...sesiones().map(s => s.sesion)].find(x => clave(x) === clave(n));
   $capa.innerHTML = '';
-  if (existente === FULL) pulsarFull();
+  if (existente === FULL || existente === CALI) elegirModo(existente);
   else empezar(existente || n.charAt(0).toUpperCase() + n.slice(1));
 });
 
@@ -1619,9 +2097,18 @@ document.addEventListener('input', e => {
   if (t.id === 'buscar-prog') { ui.buscar = t.value; return listaProgreso(); }
   if (t.id === 'grupo-det') { gruposManual[ui.ejercicio] = t.value; guardarGrupos(); return vistaDetalle(); }
   if (t.id === 'desc-ej') { if (ui.ficha) ponerDescripcion(ui.ficha, t.value); return; }
+  if (t.id === 'cali-ej') { if (ui.ficha) marcarCali(ui.ficha, t.checked); return; }
+  if (t.dataset.rutinaTxt && borrador) {
+    const c = t.dataset.rutinaTxt;
+    borrador.rutinas[c].texto = t.value;
+    guardarBorrador();
+    guardarPlantilla(borrador.sesion, c, t.value);
+    return;
+  }
   const c = t.dataset.campo;
   if (!c || !borrador) return;
   if (c === 'fecha') { if (t.value) borrador.fecha = t.value; guardarBorrador(); return; }
+  if (c === 'sesion') return cambiarTipo(t.value);
   const [card, it] = itemDe(t);
   if (!it) return;
   if (c === 'grupo') { gruposManual[it.ejercicio] = t.value; guardarGrupos(); return vistaBorrador(); }
@@ -1663,7 +2150,11 @@ addEventListener('resize', () => {
   if (ui.tab === 'progreso' && ui.ejercicio) dibujarGrafica();
 });
 
-if (borrador) ui.tab = 'entrenar';
+if (borrador) {
+  ui.tab = 'entrenar';
+  // Sesión empezada con la versión anterior de la app, sin calentamiento ni vuelta a la calma
+  if (!borrador.rutinas) { borrador.rutinas = rutinasIniciales(borrador.sesion, borrador.items); guardarBorrador(); }
+}
 render();
 // Las fotos llegan un instante después (IndexedDB es asíncrono)
 cargarFotos().then(() => { if (fotos.size) render(); }).catch(() => {});
